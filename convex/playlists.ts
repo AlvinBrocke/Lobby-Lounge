@@ -27,9 +27,11 @@ async function readablePlaylist(
 
 const MAX_NAME = 80;
 const MAX_DESCRIPTION = 300;
+/** Most tracks a venue playlist holds (the partner API reports "playlist is full" past it). */
+export const MAX_PLAYLIST_TRACKS = 5000;
 
 /** Trims and bounds a playlist name; throws on empty/oversized input. */
-function cleanName(name: string): string {
+export function cleanName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) throw new Error("Playlist name is required");
   if (trimmed.length > MAX_NAME) {
@@ -38,7 +40,7 @@ function cleanName(name: string): string {
   return trimmed;
 }
 
-function cleanDescription(description: string | undefined): string | undefined {
+export function cleanDescription(description: string | undefined): string | undefined {
   if (description === undefined) return undefined;
   const trimmed = description.trim();
   if (trimmed.length > MAX_DESCRIPTION) {
@@ -188,19 +190,20 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     const clerkUserId = await requireUser(ctx);
     const playlist = await ownedPlaylist(ctx, args.id, clerkUserId);
-
-    // Remove all tracks from playlist first
-    const tracks = await ctx.db
-      .query("playlistTracks")
-      .withIndex("by_playlist", (q) => q.eq("playlistId", args.id))
-      .collect();
-    for (const t of tracks) {
-      await ctx.db.delete(t._id);
-    }
-    await ctx.db.delete(args.id);
+    await deletePlaylist(ctx, playlist);
     await logActivity(ctx, clerkUserId, `Deleted playlist "${playlist.name}"`);
   },
 });
+
+/** Deletes a playlist and its track entries. Callers check ownership first. */
+export async function deletePlaylist(ctx: MutationCtx, playlist: Doc<"playlists">): Promise<void> {
+  const entries = await ctx.db
+    .query("playlistTracks")
+    .withIndex("by_playlist", (q) => q.eq("playlistId", playlist._id))
+    .collect();
+  for (const e of entries) await ctx.db.delete(e._id);
+  await ctx.db.delete(playlist._id);
+}
 
 export const addTrack = mutation({
   args: {

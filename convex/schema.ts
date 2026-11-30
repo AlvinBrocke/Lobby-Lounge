@@ -52,6 +52,9 @@ export default defineSchema({
     coverImage: v.optional(v.string()),
   })
     .searchIndex("search_name", { searchField: "name" })
+    // Partner API artist/album search (convex/tmm.ts).
+    .searchIndex("search_artist", { searchField: "artist" })
+    .searchIndex("search_album", { searchField: "album" })
     .index("by_artist", ["artist"]),
 
   playlists: defineTable({
@@ -124,6 +127,30 @@ export default defineSchema({
     everyMinutes: v.optional(v.number()),
     interruptMusic: v.boolean(),
   }).index("by_clerk_user", ["clerkUserId"]),
+
+  // Bearer tokens for the partner API (convex/tmm.ts). Only the SHA-256 of the
+  // token is stored; the plaintext is shown once, when it's created.
+  apiTokens: defineTable({
+    clerkUserId: v.string(), // venue owner (what requireUser returns)
+    tokenHash: v.string(), // hex SHA-256
+    label: v.string(),
+    createdBy: v.string(), // identity.subject of whoever created it
+    expiresAt: v.number(), // epoch ms
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index("by_hash", ["tokenHash"])
+    .index("by_clerk_user", ["clerkUserId"]),
+
+  // Favourite artists and albums, saved by partner imports. Artists and albums
+  // aren't tables, so `key` is the artist name or `artist\u0000album`.
+  // Favourite tracks are `trackReactions` with kind "like".
+  favorites: defineTable({
+    clerkUserId: v.string(),
+    kind: v.union(v.literal("artist"), v.literal("album")),
+    key: v.string(),
+  })
+    .index("by_clerk_user", ["clerkUserId"])
+    .index("by_user_kind_key", ["clerkUserId", "kind", "key"]),
 
   // Settings → Activity log. Append-only, written by `logActivity` in
   // convex/lib/activity.ts after a venue's mutation succeeds.

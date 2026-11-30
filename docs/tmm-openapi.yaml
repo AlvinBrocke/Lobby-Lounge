@@ -1,0 +1,386 @@
+openapi: 3.0.3
+info:
+  title: Lobby Lounge Partner API (TuneMyMusic)
+  version: "1.0.0"
+  description: |
+    Imports a user's library into a Lobby Lounge venue. Implements every method in
+    TuneMyMusic's Integration Requirements Specification. Prose reference: tmm-api.md.
+
+    Batches hold 1–100 ids. Each write request fully succeeds or changes nothing.
+    Re-adding an existing item returns its existing id. `created_time` and
+    `added_times` are validated but not stored. No endpoint returns audio.
+servers:
+  - url: https://{deployment}.convex.site/tmm/v1
+    variables:
+      deployment:
+        default: your-deployment
+        description: Lobby Lounge sends the production deployment name separately.
+security:
+  - venueKey: []
+
+paths:
+  /playlists:
+    get:
+      operationId: GetUserPlaylists
+      summary: List the venue's own playlists (curated catalogue excluded)
+      tags: [Playlists]
+      responses:
+        "200":
+          description: The venue's playlists
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [playlists]
+                properties:
+                  playlists:
+                    type: array
+                    items: { $ref: "#/components/schemas/PlaylistSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: CreatePlaylist
+      summary: Create an empty playlist
+      description: Not idempotent. Each call creates a new playlist, so check GET /playlists after a timeout before retrying.
+      tags: [Playlists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80, description: Trimmed before checking, example: Brunch }
+                description: { type: string, maxLength: 300, example: Imported from Spotify }
+                isPublic: { type: boolean, default: false }
+                created_time: { $ref: "#/components/schemas/Timestamp" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [playlistId]
+                properties:
+                  playlistId: { type: string, example: k57f2m9q8rds3w1x0v6ntc4bha7yz9e2 }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      operationId: DeletePlaylists
+      summary: Delete playlists (all-or-nothing). Music Library Organizer.
+      tags: [Playlists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playlistIds]
+              properties:
+                playlistIds: { $ref: "#/components/schemas/IdList" }
+      responses:
+        "200": { $ref: "#/components/responses/Succeed" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /playlists/{playlistId}/tracks:
+    parameters:
+      - name: playlistId
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: AddTracksToPlaylist
+      summary: Append tracks in the order given
+      tags: [Playlists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrackIdsWithTimes" }
+      responses:
+        "200": { $ref: "#/components/responses/AddItemIds" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Full" }
+    delete:
+      operationId: DeleteTrackFromPlaylist
+      summary: Remove tracks from a playlist. Mirror Syncing.
+      tags: [Playlists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trackIds]
+              properties:
+                trackIds: { $ref: "#/components/schemas/IdList" }
+      responses:
+        "200": { $ref: "#/components/responses/Succeed" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /favorites/tracks:
+    post:
+      operationId: AddTracksToFavoritesTracks
+      summary: Love tracks. Blocked tracks stay blocked.
+      tags: [Favorites]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrackIdsWithTimes" }
+      responses:
+        "200": { $ref: "#/components/responses/AddItemIds" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Full" }
+    delete:
+      operationId: DeleteTracksFromFavoritesTracks
+      summary: Un-love tracks. Never removes a block. Mirror Syncing.
+      tags: [Favorites]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trackIds]
+              properties:
+                trackIds: { $ref: "#/components/schemas/IdList" }
+      responses:
+        "200": { $ref: "#/components/responses/Succeed" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /favorites/artists:
+    post:
+      operationId: AddArtistsToFavoritesArtists
+      summary: Favourite artists (ids from search?type=artist)
+      tags: [Favorites]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [artistIds]
+              properties:
+                artistIds: { $ref: "#/components/schemas/IdList" }
+                added_times: { $ref: "#/components/schemas/AddedTimes" }
+      responses:
+        "200": { $ref: "#/components/responses/AddItemIds" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Full" }
+
+  /favorites/albums:
+    post:
+      operationId: AddAlbumsToFavoritesAlbums
+      summary: Favourite albums (ids from search?type=album)
+      tags: [Favorites]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [albumIds]
+              properties:
+                albumIds: { $ref: "#/components/schemas/IdList" }
+                added_times: { $ref: "#/components/schemas/AddedTimes" }
+      responses:
+        "200": { $ref: "#/components/responses/AddItemIds" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Full" }
+
+  /favorites/counts:
+    get:
+      operationId: GetFavoriteCounts
+      summary: Count favourite tracks, albums and artists
+      tags: [Favorites]
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tracksCount, albumsCount, artistsCount]
+                properties:
+                  tracksCount: { type: integer, example: 128 }
+                  albumsCount: { type: integer, example: 6 }
+                  artistsCount: { type: integer, example: 14 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /search:
+    get:
+      operationId: Search
+      summary: Full-text catalogue search, up to 20 results
+      tags: [Catalogue]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Trimmed; the first 200 characters are used. `query` is accepted as an alias.
+          schema: { type: string, example: morning light }
+        - name: type
+          in: query
+          schema: { type: string, enum: [track, artist, album], default: track }
+      responses:
+        "200":
+          description: Results; the shape depends on `type`
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: "#/components/schemas/TrackResult"
+                        - $ref: "#/components/schemas/ArtistResult"
+                        - $ref: "#/components/schemas/AlbumResult"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /tracks/by-isrc:
+    get:
+      operationId: GetTrackIdByISRCAndAlbumName
+      summary: Always 404. The catalogue has no ISRC codes; use Search.
+      description: Also serves GetTrackIdByISRC (omit album_name).
+      tags: [Catalogue]
+      parameters:
+        - { name: isrc, in: query, required: true, schema: { type: string, example: USRC17607839 } }
+        - { name: album_name, in: query, required: false, schema: { type: string } }
+      responses:
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /albums/by-upc:
+    get:
+      operationId: GetAlbumIdByUPC
+      summary: Always 404. The catalogue has no UPC codes.
+      tags: [Catalogue]
+      parameters:
+        - { name: upc, in: query, required: true, schema: { type: string } }
+      responses:
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    venueKey:
+      type: http
+      scheme: bearer
+      description: A venue key (`ll_…`) from Lobby Lounge Settings → Integrations. Valid for 90 days and revocable.
+
+  schemas:
+    IdList:
+      type: array
+      minItems: 1
+      maxItems: 100
+      items: { type: string, maxLength: 512 }
+    Timestamp:
+      description: ISO-8601 string or epoch milliseconds. Validated, not stored.
+      oneOf:
+        - { type: string, format: date-time, example: "2024-03-01T09:30:00Z" }
+        - { type: number, example: 1709285400000 }
+    AddedTimes:
+      type: array
+      description: One per id, in the same order. Validated, not stored.
+      items: { $ref: "#/components/schemas/Timestamp" }
+    TrackIdsWithTimes:
+      type: object
+      required: [trackIds]
+      properties:
+        trackIds: { $ref: "#/components/schemas/IdList" }
+        added_times: { $ref: "#/components/schemas/AddedTimes" }
+    PlaylistSummary:
+      type: object
+      required: [playlistId, name, description, isPublic, trackCount]
+      properties:
+        playlistId: { type: string }
+        name: { type: string }
+        description: { type: string, description: Empty string when the playlist has none }
+        isPublic: { type: boolean }
+        trackCount: { type: integer }
+    TrackResult:
+      type: object
+      required: [id, name, artists, duration]
+      properties:
+        id: { type: string }
+        name: { type: string, example: Morning Light }
+        artists: { type: array, items: { type: string }, example: [Nina Lune] }
+        duration: { type: number, nullable: true, description: Seconds, example: 214 }
+    ArtistResult:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, example: TmluYSBMdW5l }
+        name: { type: string, example: Nina Lune }
+    AlbumResult:
+      type: object
+      required: [id, name, artists, trackCount]
+      properties:
+        id: { type: string, example: TmluYSBMdW5lAEJsdWUgSG91cg }
+        name: { type: string, example: Blue Hour }
+        artists: { type: array, items: { type: string } }
+        trackCount: { type: integer, example: 9 }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, unauthorized, playlist_not_found, track_not_found, artist_not_found, album_not_found, not_found, playlist_full, favorites_full, internal_error]
+            message: { type: string, description: For people to read; branch on `code` instead }
+
+  responses:
+    AddItemIds:
+      description: One id per input id, in order; items already present return their existing id
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [addItemIds]
+            properties:
+              addItemIds: { type: array, items: { type: string } }
+    Succeed:
+      description: Done
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [succeed]
+            properties:
+              succeed: { type: boolean, enum: [true] }
+    BadRequest:
+      description: invalid_request
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: unauthorized (key missing, invalid, revoked or expired)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: playlist_not_found, track_not_found, artist_not_found, album_not_found or not_found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Full:
+      description: playlist_full (5,000 tracks) or favorites_full (5,000 per kind)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
