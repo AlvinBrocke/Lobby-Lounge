@@ -25,7 +25,6 @@ const footerCols = [
       { label: "Blog", href: "/blog" },
       { label: "Help Center", href: "/help" },
       { label: "Licensing", href: "/#licensing" },
-      { label: "Developers", href: "/developers" },
     ],
   },
 ];
