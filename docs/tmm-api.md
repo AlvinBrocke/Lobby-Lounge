@@ -24,7 +24,7 @@ A typical playlist import makes three calls:
 BASE="https://<deployment>.convex.site/tmm/v1"
 KEY="ll_…"   # from the venue's Settings → Integrations
 
-# 1. Find the track in our catalogue (there's no ISRC; see §6)
+# 1. Find the track in our catalogue (there's no ISRC; see §9)
 curl "$BASE/search?q=morning%20light&type=track" -H "Authorization: Bearer $KEY"
 
 # 2. Create the playlist
@@ -69,7 +69,7 @@ Treat keys as passwords: send them only over HTTPS, and never log them or put th
 
 **Atomic batches.** Each write request either fully succeeds or changes nothing. One unknown id, or one playlist the venue doesn't own, fails the whole request.
 
-**Idempotent adds.** Adding a track, artist or album that's already present doesn't duplicate it. The response returns the existing item's id in that position, so retrying a request after a timeout is safe.
+**Idempotent adds.** Adding a track, artist or album that's already present doesn't duplicate it. The response returns the existing item's id in that position, so retrying a request after a timeout is safe. Every add and delete can be retried. **`POST /playlists` is the exception:** each call creates a new playlist. If a create times out, call `GET /playlists` to see whether it went through before trying again.
 
 **Ownership.** A playlist that belongs to another venue, or to the built-in curated catalogue, is reported as `playlist_not_found`, never as forbidden.
 
@@ -279,15 +279,173 @@ Errors: `400 invalid_request` (empty `q`, or an unknown `type`).
 
 #### GetTrackIdByISRC and GetTrackIdByISRCAndAlbumName: `GET /tracks/by-isrc?isrc={isrc}&album_name={name}`
 
-`isrc` is required and `album_name` is optional. This endpoint **always returns `404 track_not_found`** (see §6). Fall back to `search`.
+`isrc` is required and `album_name` is optional. This endpoint **always returns `404 track_not_found`** (see §9). Fall back to `search`.
 
 #### GetAlbumIdByUPC: `GET /albums/by-upc?upc={upc}`
 
-`upc` is required. This endpoint **always returns `404 album_not_found`** (see §6).
+`upc` is required. This endpoint **always returns `404 album_not_found`** (see §9).
 
 ---
 
-## 6. Catalogue notes for matching
+## 6. Data models
+
+Full schemas are in `tmm-openapi.yaml` under `components.schemas`.
+
+**PlaylistSummary**, returned by `GET /playlists`
+
+| Field | Type | Notes |
+|---|---|---|
+| `playlistId` | string | Stable for the playlist's lifetime |
+| `name` | string | 1–80 characters |
+| `description` | string | `""` when there's none; up to 300 characters |
+| `isPublic` | boolean | |
+| `trackCount` | integer | Entries in the playlist (0–5,000) |
+
+**TrackResult**, from `search?type=track`
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | Pass to the playlist and favourite endpoints |
+| `name` | string | Track title |
+| `artists` | string[] | One name, or empty if unknown |
+| `duration` | number \| null | Seconds |
+
+**ArtistResult**, from `search?type=artist`: `id` (string, opaque) and `name` (string).
+
+**AlbumResult**, from `search?type=album`: `id` (string, opaque), `name` (string), `artists` (string[]) and `trackCount` (integer, distinct songs).
+
+**Error**: `{ "error": { "code": string, "message": string } }`. The codes are listed in §4.
+
+---
+
+## 7. Client examples
+
+Each example covers the full flow: match tracks, create the playlist, then add tracks in batches of 100. It retries only on a 5xx error, and never retries a create (§3).
+
+### JavaScript / TypeScript (Node 18+, `fetch`)
+
+```js
+const BASE = process.env.LL_BASE_URL; // https://<deployment>.convex.site/tmm/v1
+const KEY = process.env.LL_KEY;       // ll_…
+
+class LobbyLoungeError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function call(method, path, body, { retry = true } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(BASE + path, {
+      method,
+      headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok) return data;
+    if (retry && res.status >= 500 && attempt < 3) {
+      await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
+      continue;
+    }
+    throw new LobbyLoungeError(res.status, data?.error?.code ?? "unknown", data?.error?.message ?? res.statusText);
+  }
+}
+
+/** Best catalogue match for a source track, or null. Durations within 3 s count as the same recording. */
+async function matchTrack({ title, artist, durationSec }) {
+  const { results } = await call("GET", `/search?q=${encodeURIComponent(title)}&type=track`);
+  const hit = results.find(
+    (t) =>
+      t.artists.some((a) => a.toLowerCase() === artist.toLowerCase()) &&
+      (t.duration == null || durationSec == null || Math.abs(t.duration - durationSec) <= 3),
+  );
+  return hit ? hit.id : null;
+}
+
+async function importPlaylist(name, sourceTracks) {
+  const matched = [];
+  for (const t of sourceTracks) {
+    const id = await matchTrack(t);
+    if (id) matched.push(id); // only send matched ids: one unknown id fails the whole batch
+  }
+  const { playlistId } = await call("POST", "/playlists", { name }, { retry: false });
+  for (let i = 0; i < matched.length; i += 100) {
+    await call("POST", `/playlists/${encodeURIComponent(playlistId)}/tracks`, { trackIds: matched.slice(i, i + 100) });
+  }
+  return { playlistId, matched: matched.length, missing: sourceTracks.length - matched.length };
+}
+```
+
+### Python 3 (`requests`)
+
+```python
+import os
+import time
+
+import requests
+
+BASE = os.environ["LL_BASE_URL"]  # https://<deployment>.convex.site/tmm/v1
+KEY = os.environ["LL_KEY"]        # ll_…
+session = requests.Session()
+session.headers["Authorization"] = f"Bearer {KEY}"
+
+
+class LobbyLoungeError(Exception):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code = status, code
+
+
+def call(method, path, body=None, params=None, retry=True):
+    for attempt in range(4):
+        res = session.request(method, BASE + path, json=body, params=params, timeout=30)
+        try:
+            data = res.json()
+        except ValueError:
+            data = None
+        if res.ok:
+            return data
+        if retry and res.status_code >= 500 and attempt < 3:
+            time.sleep(0.5 * 2 ** attempt)
+            continue
+        err = (data or {}).get("error", {})
+        raise LobbyLoungeError(res.status_code, err.get("code", "unknown"), err.get("message", res.reason))
+
+
+def match_track(title, artist, duration_sec=None):
+    """Best catalogue match for a source track, or None."""
+    results = call("GET", "/search", params={"q": title, "type": "track"})["results"]
+    for t in results:
+        same_artist = any(a.lower() == artist.lower() for a in t["artists"])
+        same_length = t["duration"] is None or duration_sec is None or abs(t["duration"] - duration_sec) <= 3
+        if same_artist and same_length:
+            return t["id"]
+    return None
+
+
+def import_playlist(name, source_tracks):
+    matched = [i for i in (match_track(**t) for t in source_tracks) if i]
+    playlist_id = call("POST", "/playlists", {"name": name}, retry=False)["playlistId"]
+    for start in range(0, len(matched), 100):
+        call("POST", f"/playlists/{playlist_id}/tracks", {"trackIds": matched[start:start + 100]})
+    return {"playlistId": playlist_id, "matched": len(matched), "missing": len(source_tracks) - len(matched)}
+```
+
+`source_tracks` items look like `{"title": "Morning Light", "artist": "Nina Lune", "duration_sec": 214}`.
+
+---
+
+## 8. Tools
+
+- **OpenAPI 3:** `tmm-openapi.yaml` describes every route, schema and error. In Postman, choose **Import**, then the file. Set the `deployment` server variable, and set the bearer key as the collection's auth.
+- **SDKs:** none. The API is plain JSON over HTTPS, and the examples in §7 are the reference client.
+- **Sandbox:** ask Lobby Lounge for a key on a test venue. Writes made with that key affect only that venue.
+
+---
+
+## 9. Catalogue notes for matching
 
 - Lobby Lounge plays a licensed, royalty-free catalogue (sourced from Jamendo), not the major-label catalogue. Most tracks from consumer services won't have a match, so expect high "not found" rates and say so in the import report.
 - The catalogue carries **no ISRC or UPC codes**. Match by `search?type=track` on the track title, then compare artist and duration.
@@ -296,7 +454,7 @@ Errors: `400 invalid_request` (empty `q`, or an unknown `type`).
 
 ---
 
-## 7. Spec coverage
+## 10. Spec coverage
 
 | TMM method | Status |
 |---|---|
@@ -310,7 +468,7 @@ Errors: `400 invalid_request` (empty `q`, or an unknown `type`).
 
 ---
 
-## 8. Changelog
+## 11. Changelog
 
 | Date | Change |
 |---|---|

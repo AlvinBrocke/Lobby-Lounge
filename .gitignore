@@ -65,3 +65,7 @@ local.db
 
 # Source/master video exports (some exceed GitHub's 100 MB limit); only public/videos/landing/ is committed
 /public/videos/LL_*
+
+# Partner documents (third-party, not for a public repo)
+docs/TMM-AutoLogin.pdf
+docs/Tune_My_Music_Integration_Requirements_Specification.pdf

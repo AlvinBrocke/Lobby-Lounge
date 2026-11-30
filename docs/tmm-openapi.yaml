@@ -40,6 +40,7 @@ paths:
     post:
       operationId: CreatePlaylist
       summary: Create an empty playlist
+      description: Not idempotent. Each call creates a new playlist, so check GET /playlists after a timeout before retrying.
       tags: [Playlists]
       requestBody:
         required: true
