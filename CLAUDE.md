@@ -90,6 +90,10 @@ Manual Clerk Dashboard setup, on **every** instance (dev and prod):
 
 Someone who is **signed in** when they click an invite link can't redeem it straight away: Clerk rejects a ticket while a session is active (`session_exists`). `proxy.ts` lets any auth route through when the URL has `__clerk_ticket`, and `/signup` then offers "Sign out and continue", which signs out back to the same link.
 
+## Partner API (TuneMyMusic)
+
+`<NEXT_PUBLIC_CONVEX_SITE_URL>/tmm/v1/...` lets TuneMyMusic import playlists and favourites into a venue. Routes are in `convex/http.ts`, handlers in `convex/tmm.ts`, and the reference we send TMM is `docs/tmm-api.md`. Auth is a bearer key from Settings → Integrations (`convex/apiTokens.ts`). Only its SHA-256 is stored. It's keyed by the venue owner's id, lasts 90 days, and only owners and admins can create one (`requireBillingAdmin`). Handlers have no Clerk identity, so they resolve the key and pass `clerkUserId` to **internal** functions; `requireUser()` can't be used there. Changes are logged with the actor "TuneMyMusic". The catalogue has no ISRC/UPC, so those lookups always 404. Never return `audioUrl` from these routes. Auto-Login (`docs/TMM-AutoLogin.pdf`) is not built yet; it's waiting on TMM's partner endpoint and credentials.
+
 ## Environment variables
 
 Required in `.env.local`:

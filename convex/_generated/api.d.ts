@@ -10,12 +10,14 @@
 
 import type * as activity from "../activity.js";
 import type * as announcements from "../announcements.js";
+import type * as apiTokens from "../apiTokens.js";
 import type * as artists from "../artists.js";
 import type * as billing from "../billing.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
 import type * as jamendo from "../jamendo.js";
 import type * as lib_activity from "../lib/activity.js";
+import type * as lib_apiAuth from "../lib/apiAuth.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_billing from "../lib/billing.js";
 import type * as lib_brand from "../lib/brand.js";
@@ -26,6 +28,7 @@ import type * as lib_stripe from "../lib/stripe.js";
 import type * as lib_text from "../lib/text.js";
 import type * as playlists from "../playlists.js";
 import type * as scheduleBlocks from "../scheduleBlocks.js";
+import type * as tmm from "../tmm.js";
 import type * as trackReactions from "../trackReactions.js";
 import type * as tracks from "../tracks.js";
 import type * as userProfiles from "../userProfiles.js";
@@ -39,12 +42,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   activity: typeof activity;
   announcements: typeof announcements;
+  apiTokens: typeof apiTokens;
   artists: typeof artists;
   billing: typeof billing;
   crons: typeof crons;
   http: typeof http;
   jamendo: typeof jamendo;
   "lib/activity": typeof lib_activity;
+  "lib/apiAuth": typeof lib_apiAuth;
   "lib/auth": typeof lib_auth;
   "lib/billing": typeof lib_billing;
   "lib/brand": typeof lib_brand;
@@ -55,6 +60,7 @@ declare const fullApi: ApiFromModules<{
   "lib/text": typeof lib_text;
   playlists: typeof playlists;
   scheduleBlocks: typeof scheduleBlocks;
+  tmm: typeof tmm;
   trackReactions: typeof trackReactions;
   tracks: typeof tracks;
   userProfiles: typeof userProfiles;
