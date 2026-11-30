@@ -439,6 +439,7 @@ def import_playlist(name, source_tracks):
 
 ## 8. Tools
 
+- **Swagger UI:** `<site>/developers` renders this spec interactively. Click **Authorize** to paste a key, then **Try it out** to call the API from the browser. The API sends `Access-Control-Allow-Origin: *` and answers CORS preflights, so browser calls work from any origin.
 - **OpenAPI 3:** `tmm-openapi.yaml` describes every route, schema and error. In Postman, choose **Import**, then the file. Set the `deployment` server variable, and set the bearer key as the collection's auth.
 - **SDKs:** none. The API is plain JSON over HTTPS, and the examples in §7 are the reference client.
 - **Sandbox:** ask Lobby Lounge for a key on a test venue. Writes made with that key affect only that venue.

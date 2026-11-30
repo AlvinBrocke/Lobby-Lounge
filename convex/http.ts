@@ -24,5 +24,10 @@ http.route({ path: `${v1}/favorites/counts`, method: "GET", handler: tmm.favorit
 http.route({ path: `${v1}/search`, method: "GET", handler: tmm.searchHttp });
 http.route({ path: `${v1}/tracks/by-isrc`, method: "GET", handler: tmm.trackByIsrcHttp });
 http.route({ path: `${v1}/albums/by-upc`, method: "GET", handler: tmm.albumByUpcHttp });
+// CORS preflights, so browsers (e.g. Swagger UI at /developers) can call the routes above.
+for (const path of ["/playlists", "/favorites/tracks", "/favorites/artists", "/favorites/albums", "/favorites/counts", "/search", "/tracks/by-isrc", "/albums/by-upc"]) {
+  http.route({ path: `${v1}${path}`, method: "OPTIONS", handler: tmm.preflightHttp });
+}
+http.route({ pathPrefix: `${v1}/playlists/`, method: "OPTIONS", handler: tmm.preflightHttp });
 
 export default http;

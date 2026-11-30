@@ -149,3 +149,20 @@ describe("lookup", () => {
     expect((await call("GET", "/albums/by-upc?upc=00602537")).status).toBe(404);
   });
 });
+
+describe("CORS", () => {
+  it("answers preflights without a key and allows any origin on responses", async () => {
+    const { t, token } = await setup();
+    for (const path of ["/tmm/v1/playlists", "/tmm/v1/playlists/abc/tracks", "/tmm/v1/search"]) {
+      const pre = await t.fetch(path, { method: "OPTIONS" });
+      expect(pre.status).toBe(204);
+      expect(pre.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(pre.headers.get("Access-Control-Allow-Headers")).toContain("Authorization");
+    }
+    const ok = await t.fetch("/tmm/v1/playlists", { headers: { Authorization: `Bearer ${token}` } });
+    expect(ok.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    const denied = await t.fetch("/tmm/v1/playlists");
+    expect(denied.status).toBe(401);
+    expect(denied.headers.get("Access-Control-Allow-Origin")).toBe("*"); // so the browser can read the error
+  });
+});

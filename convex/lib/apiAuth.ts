@@ -42,8 +42,31 @@ export function apiError(status: number, code: string, message: string): ConvexE
 
 type ApiErrorData = { status: number; code: string; message: string };
 
+/**
+ * Any origin may call the API: auth is a bearer key the caller must already
+ * hold, never a cookie, so a foreign page gains nothing. This is what lets the
+ * Swagger UI at /developers "Try it out" from the browser.
+ */
+export const CORS_HEADERS = { "Access-Control-Allow-Origin": "*" };
+
 export function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+  });
+}
+
+/** Answer to a browser's CORS preflight (sent before any request carrying `Authorization`). */
+export function preflight(): Response {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...CORS_HEADERS,
+      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type",
+      "Access-Control-Max-Age": "86400",
+    },
+  });
 }
 
 export function errorResponse(err: unknown): Response {

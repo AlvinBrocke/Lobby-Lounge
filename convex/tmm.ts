@@ -4,7 +4,7 @@ import type { PublicHttpAction } from "convex/server";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { logActivity } from "./lib/activity";
-import { TMM_ACTOR, apiError, bearerToken, errorResponse, hashToken, json } from "./lib/apiAuth";
+import { TMM_ACTOR, apiError, bearerToken, errorResponse, hashToken, json, preflight } from "./lib/apiAuth";
 import { MAX_PLAYLIST_TRACKS, cleanDescription, cleanName, deletePlaylist } from "./playlists";
 
 /**
@@ -305,6 +305,9 @@ export const search = internalQuery({
 });
 
 /* ── HTTP layer ──────────────────────────────────────────────────────────── */
+
+/** CORS preflight for every route; needs no key (browsers never send one on OPTIONS). */
+export const preflightHttp = httpAction(async () => preflight());
 
 type Handler = (ctx: ActionCtx, request: Request, clerkUserId: string) => Promise<unknown>;
 
