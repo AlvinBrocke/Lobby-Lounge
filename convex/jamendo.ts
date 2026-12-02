@@ -4,14 +4,14 @@ import { internal } from "./_generated/api";
 import { CATEGORY_TAGS, energyForCategory } from "./lib/energy";
 import { decodeEntities } from "./lib/text";
 
-const JAMENDO_TRACKS_URL = "https://api.jamendo.com/v3.0/tracks/";
+export const JAMENDO_TRACKS_URL = "https://api.jamendo.com/v3.0/tracks/";
 
 // An empty result is usually that flakiness rather than a genuinely empty tag, and
 // asking again moments later typically succeeds — so retry once before falling back.
 const EMPTY_RESULT_ATTEMPTS = 2;
 const EMPTY_RESULT_RETRY_MS = 500;
 
-interface JamendoTrack {
+export interface JamendoTrack {
   name: string;
   artist_name: string;
   album_name?: string;

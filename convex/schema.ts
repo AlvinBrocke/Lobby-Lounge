@@ -57,6 +57,15 @@ export default defineSchema({
     .searchIndex("search_album", { searchField: "album" })
     .index("by_artist", ["artist"]),
 
+  // Partner API ISRC/UPC lookups resolved via MusicBrainz → Jamendo (convex/codeLookup.ts).
+  // Neither `trackId` nor `album` set = a cached miss, retried after MISS_TTL_MS.
+  codeLookups: defineTable({
+    code: v.string(), // "isrc:USRC17607839" | "upc:886443927087"
+    trackId: v.optional(v.id("tracks")),
+    album: v.optional(v.object({ artist: v.string(), name: v.string() })),
+    checkedAt: v.number(),
+  }).index("by_code", ["code"]),
+
   playlists: defineTable({
     // Absent on curated playlists, which ship with the app and have no owner.
     clerkUserId: v.optional(v.string()),

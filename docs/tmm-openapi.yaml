@@ -258,13 +258,21 @@ paths:
   /tracks/by-isrc:
     get:
       operationId: GetTrackIdByISRCAndAlbumName
-      summary: Always 404. The catalogue has no ISRC codes; use Search.
-      description: Also serves GetTrackIdByISRC (omit album_name).
+      summary: Best-effort track match for an ISRC; 404 means fall back to Search.
+      description: >-
+        Also serves GetTrackIdByISRC (omit album_name). The catalogue has no codes, so the ISRC is
+        resolved through MusicBrainz and matched on title, artist and duration (±3 s). album_name only
+        breaks ties. A matching Jamendo track not yet in the catalogue is added and returned.
       tags: [Catalogue]
       parameters:
         - { name: isrc, in: query, required: true, schema: { type: string, example: USRC17607839 } }
         - { name: album_name, in: query, required: false, schema: { type: string } }
       responses:
+        "200":
+          description: The matched track.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrackResult" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -272,11 +280,17 @@ paths:
   /albums/by-upc:
     get:
       operationId: GetAlbumIdByUPC
-      summary: Always 404. The catalogue has no UPC codes.
+      summary: Best-effort album match for a UPC/EAN barcode; 404 means no verified match.
+      description: Resolved through MusicBrainz and matched on album title and artist.
       tags: [Catalogue]
       parameters:
-        - { name: upc, in: query, required: true, schema: { type: string } }
+        - { name: upc, in: query, required: true, schema: { type: string, example: "886443927087" } }
       responses:
+        "200":
+          description: The matched album.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlbumResult" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }

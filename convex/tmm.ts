@@ -6,6 +6,8 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { logActivity } from "./lib/activity";
 import { TMM_ACTOR, apiError, bearerToken, errorResponse, hashToken, json, preflight } from "./lib/apiAuth";
 import { MAX_PLAYLIST_TRACKS, cleanDescription, cleanName, deletePlaylist } from "./playlists";
+import { resolveIsrc, resolveUpc } from "./codeLookup";
+import { cleanIsrc, cleanUpc } from "./lib/codeLookup";
 
 /**
  * TuneMyMusic partner API, served at `<CONVEX_SITE_URL>/tmm/v1/…` (routes in
@@ -290,18 +292,32 @@ export const search = internalQuery({
     for (const t of tracks) {
       if (t.artist && t.album) albums.set(`${t.artist}${ALBUM_SEP}${t.album}`, { artist: t.artist, album: t.album });
     }
-    return await Promise.all(
-      [...albums].slice(0, SEARCH_LIMIT).map(async ([key, { artist, album }]) => {
-        const rows = await ctx.db
-          .query("tracks")
-          .withIndex("by_artist", (q) => q.eq("artist", artist))
-          .filter((q) => q.eq(q.field("album"), album))
-          .collect();
-        // The Jamendo sync can store a song more than once; count it once.
-        return { id: encodeKey(key), name: album, artists: [artist], trackCount: new Set(rows.map((r) => r.name)).size };
-      }),
-    );
+    return await Promise.all([...albums.values()].slice(0, SEARCH_LIMIT).map(({ artist, album }) => albumRow(ctx, artist, album)));
   },
+});
+
+/** An album as search and by-upc return it. */
+async function albumRow(ctx: QueryCtx, artist: string, album: string) {
+  const rows = await ctx.db
+    .query("tracks")
+    .withIndex("by_artist", (q) => q.eq("artist", artist))
+    .filter((q) => q.eq(q.field("album"), album))
+    .collect();
+  // The Jamendo sync can store a song more than once; count it once.
+  return { id: encodeKey(`${artist}${ALBUM_SEP}${album}`), name: album, artists: [artist], trackCount: new Set(rows.map((r) => r.name)).size };
+}
+
+export const trackSummary = internalQuery({
+  args: { id: v.id("tracks") },
+  handler: async (ctx, { id }) => {
+    const t = await ctx.db.get(id);
+    return t && { id: t._id, name: t.name, artists: t.artist ? [t.artist] : [], duration: t.duration ?? null };
+  },
+});
+
+export const albumSummary = internalQuery({
+  args: { artist: v.string(), name: v.string() },
+  handler: async (ctx, { artist, name }) => albumRow(ctx, artist, name),
 });
 
 /* ── HTTP layer ──────────────────────────────────────────────────────────── */
@@ -442,13 +458,25 @@ export const searchHttp = endpoint(async (ctx, request) => {
   return { results: await ctx.runQuery(internal.tmm.search, { query, type }) };
 });
 
-/** The catalogue (Jamendo) has no ISRCs or UPCs, so these always miss and TMM falls back to Search. */
-export const trackByIsrcHttp = endpoint(async (_ctx, request) => {
-  if (!new URL(request.url).searchParams.get("isrc")) throw apiError(400, "invalid_request", "isrc is required");
-  throw apiError(404, "track_not_found", "Track not found");
+/**
+ * Best-effort: MusicBrainz → our catalogue → Jamendo import (convex/codeLookup.ts).
+ * A 404 means no verified match, and TMM falls back to Search.
+ */
+export const trackByIsrcHttp = endpoint(async (ctx, request) => {
+  const params = new URL(request.url).searchParams;
+  const isrc = cleanIsrc(params.get("isrc") ?? "");
+  if (!isrc) throw apiError(400, "invalid_request", "isrc must be a 12-character ISRC");
+  const trackId = await resolveIsrc(ctx, isrc, params.get("album_name") ?? undefined);
+  const track = trackId && (await ctx.runQuery(internal.tmm.trackSummary, { id: trackId }));
+  if (!track) throw apiError(404, "track_not_found", "Track not found");
+  return track;
 });
 
-export const albumByUpcHttp = endpoint(async (_ctx, request) => {
-  if (!new URL(request.url).searchParams.get("upc")) throw apiError(400, "invalid_request", "upc is required");
-  throw apiError(404, "album_not_found", "Album not found");
+export const albumByUpcHttp = endpoint(async (ctx, request) => {
+  const upc = cleanUpc(new URL(request.url).searchParams.get("upc") ?? "");
+  if (!upc) throw apiError(400, "invalid_request", "upc must be a 12–14 digit barcode");
+  const album = await resolveUpc(ctx, upc);
+  const row = album && (await ctx.runQuery(internal.tmm.albumSummary, album));
+  if (!row || row.trackCount === 0) throw apiError(404, "album_not_found", "Album not found");
+  return row;
 });

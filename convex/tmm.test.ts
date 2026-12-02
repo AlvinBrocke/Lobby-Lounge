@@ -1,5 +1,5 @@
 import { convexTest } from "convex-test";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
@@ -142,11 +142,100 @@ describe("lookup", () => {
     expect((await call("GET", "/search?q=x&type=genre")).status).toBe(400);
   });
 
-  it("has no ISRCs or UPCs to match", async () => {
+});
+
+/* MusicBrainz + Jamendo stand-ins for the ISRC/UPC lookups. */
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const credit = (name: string) => [{ name, joinphrase: "" }];
+const jamendoTrack = (name: string, artist_name: string, duration: number, album_name = "Night Drive") => ({
+  name, artist_name, album_name, duration, audio: "https://audio/j.mp3", image: "https://img/j.jpg",
+});
+
+function stubUpstream(mb: () => Response, jamendo: unknown[] = []) {
+  const fetchMock = vi.fn(async (input: string | URL | Request) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.startsWith("https://musicbrainz.org/")) return mb();
+    if (url.startsWith("https://api.jamendo.com/")) return json({ results: jamendo });
+    throw new Error(`unexpected fetch ${url}`);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("JAMENDO_CLIENT_ID", "test");
+  return fetchMock;
+}
+const jamendoCalls = (f: ReturnType<typeof stubUpstream>) => f.mock.calls.filter(([u]) => String(u).includes("jamendo")).length;
+
+describe("ISRC and UPC", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  const recording = (title: string, artist: string, length: number | null = 200_000) =>
+    json({ recordings: [{ title, length, "artist-credit": credit(artist) }] });
+
+  it("rejects malformed codes", async () => {
     const { call } = await setup();
-    expect((await call("GET", "/tracks/by-isrc?isrc=USRC17607839")).body.error.code).toBe("track_not_found");
     expect((await call("GET", "/tracks/by-isrc")).status).toBe(400);
-    expect((await call("GET", "/albums/by-upc?upc=00602537")).status).toBe(404);
+    expect((await call("GET", "/tracks/by-isrc?isrc=nope")).status).toBe(400);
+    expect((await call("GET", "/albums/by-upc?upc=12ab")).status).toBe(400);
+  });
+
+  it("matches a catalogue track without calling Jamendo", async () => {
+    const { call, track } = await setup();
+    const id = await track("Morning Light");
+    const f = stubUpstream(() => recording("Morning Light", "Nina Lune"));
+    const res = await call("GET", "/tracks/by-isrc?isrc=US-RC1-76-07839");
+    expect(res.body).toEqual({ id, name: "Morning Light", artists: ["Nina Lune"], duration: 200 });
+    expect(jamendoCalls(f)).toBe(0);
+  });
+
+  it("imports a verified Jamendo match once, then serves it from the cache", async () => {
+    const { t, call } = await setup();
+    const f = stubUpstream(() => recording("Velvet Road", "Kai Moreno", 241_000), [
+      jamendoTrack("Velvet Road", "Someone Else", 241), // same title, wrong artist
+      jamendoTrack("Velvet Road", "Kai Moreno", 242),
+    ]);
+    const first = await call("GET", "/tracks/by-isrc?isrc=USRC17607839");
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ name: "Velvet Road", artists: ["Kai Moreno"], duration: 242 });
+    expect(JSON.stringify(first.body)).not.toContain("audio");
+
+    const calls = f.mock.calls.length;
+    expect((await call("GET", "/tracks/by-isrc?isrc=USRC17607839")).body.id).toBe(first.body.id);
+    expect(f.mock.calls.length).toBe(calls);
+    expect(await t.run((ctx) => ctx.db.query("tracks").collect())).toHaveLength(1);
+  });
+
+  it("never falls back to the closest result", async () => {
+    const { call } = await setup();
+    stubUpstream(() => recording("Velvet Road", "Kai Moreno", 241_000), [
+      jamendoTrack("Velvet Road", "Kai Moreno", 300), // duration too far off
+      jamendoTrack("Velvet Road (Remix)", "Kai Moreno", 241),
+    ]);
+    expect((await call("GET", "/tracks/by-isrc?isrc=USRC17607839")).body.error.code).toBe("track_not_found");
+  });
+
+  it("caches a MusicBrainz 404 but not a 503", async () => {
+    const { call } = await setup();
+    let f = stubUpstream(() => json({ error: "busy" }, 503));
+    expect((await call("GET", "/tracks/by-isrc?isrc=USRC17607839")).status).toBe(404);
+    expect((await call("GET", "/tracks/by-isrc?isrc=USRC17607839")).status).toBe(404);
+    expect(f).toHaveBeenCalledTimes(2);
+
+    f = stubUpstream(() => json({ error: "Not Found" }, 404));
+    await call("GET", "/tracks/by-isrc?isrc=USRC17607839");
+    await call("GET", "/tracks/by-isrc?isrc=USRC17607839");
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("imports an album by UPC", async () => {
+    const { call } = await setup();
+    stubUpstream(
+      () => json({ releases: [{ title: "Night Drive", "artist-credit": credit("Kai Moreno") }] }),
+      [jamendoTrack("Velvet Road", "Kai Moreno", 241), jamendoTrack("Neon Rain", "Kai Moreno", 198), jamendoTrack("Other", "Kai Moreno", 100, "Elsewhere")],
+    );
+    const res = await call("GET", "/albums/by-upc?upc=886443927087");
+    expect(res.body).toEqual({ id: encodeKey("Kai Moreno\u0000Night Drive"), name: "Night Drive", artists: ["Kai Moreno"], trackCount: 2 });
   });
 });
 
