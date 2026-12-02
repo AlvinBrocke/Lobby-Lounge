@@ -1,0 +1,65 @@
+/** Pure helpers for matching ISRC/UPC metadata to catalogue tracks (convex/codeLookup.ts). */
+
+/** 12-character ISRC (hyphens/spaces allowed on input), or null if malformed. */
+export function cleanIsrc(raw: string): string | null {
+  const isrc = raw.replace(/[-\s]/g, "").toUpperCase();
+  return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(isrc) ? isrc : null;
+}
+
+/** UPC-A / EAN-13 / GTIN-14 barcode, or null if malformed. */
+export function cleanUpc(raw: string): string | null {
+  const upc = raw.replace(/[-\s]/g, "");
+  return /^\d{12,14}$/.test(upc) ? upc : null;
+}
+
+/** Case-, accent- and punctuation-insensitive form; drops "(feat. …)". Keeps non-Latin letters. */
+export function normalize(s: string): string {
+  return s
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[([](feat|ft)\.?\s[^)\]]*[)\]]/g, " ")
+    .replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Same artist, or one credit contains the other as whole words ("Nina Lune" vs "Nina Lune & Kai"). */
+export function sameArtist(a: string | undefined, b: string | undefined): boolean {
+  const x = normalize(a ?? "");
+  const y = normalize(b ?? "");
+  if (!x || !y) return false;
+  return x === y || ` ${x} `.includes(` ${y} `) || ` ${y} `.includes(` ${x} `);
+}
+
+export interface TrackTarget {
+  title: string;
+  artist: string;
+  durationSec: number | null;
+}
+
+/** Title and artist must agree; duration too (±3 s) when both sides know it. Never "closest wins". */
+export function isTrackMatch(c: { name: string; artist?: string; duration?: number | null }, t: TrackTarget): boolean {
+  const title = normalize(t.title);
+  return (
+    !!title &&
+    normalize(c.name) === title &&
+    sameArtist(c.artist, t.artist) &&
+    (t.durationSec == null || c.duration == null || Math.abs(c.duration - t.durationSec) <= 3)
+  );
+}
+
+export interface AlbumTarget {
+  album: string;
+  artist: string;
+}
+
+export function isAlbumMatch(c: { album?: string; artist?: string }, t: AlbumTarget): boolean {
+  const album = normalize(t.album);
+  return !!album && normalize(c.album ?? "") === album && sameArtist(c.artist, t.artist);
+}
+
+/** MusicBrainz artist-credit → display string ("Daryl Hall & John Oates"). */
+export function creditName(credit: { name: string; joinphrase?: string }[] | undefined): string {
+  return (credit ?? []).map((c) => c.name + (c.joinphrase ?? "")).join("").trim();
+}

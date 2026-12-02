@@ -44,8 +44,8 @@ type ApiErrorData = { status: number; code: string; message: string };
 
 /**
  * Any origin may call the API: auth is a bearer key the caller must already
- * hold, never a cookie, so a foreign page gains nothing. This is what lets the
- * Swagger UI at /developers "Try it out" from the browser.
+ * hold, never a cookie, so a foreign page gains nothing. This lets browser-based
+ * tools (e.g. Postman on the web) call the API.
  */
 export const CORS_HEADERS = { "Access-Control-Allow-Origin": "*" };
 

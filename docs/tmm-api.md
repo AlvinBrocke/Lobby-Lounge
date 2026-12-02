@@ -24,7 +24,8 @@ A typical playlist import makes three calls:
 BASE="https://<deployment>.convex.site/tmm/v1"
 KEY="ll_…"   # from the venue's Settings → Integrations
 
-# 1. Find the track in our catalogue (there's no ISRC; see §9)
+# 1. Find the track in our catalogue: by ISRC first, then search (see §9)
+curl "$BASE/tracks/by-isrc?isrc=USRC17607839" -H "Authorization: Bearer $KEY"
 curl "$BASE/search?q=morning%20light&type=track" -H "Authorization: Bearer $KEY"
 
 # 2. Create the playlist
@@ -92,8 +93,8 @@ Branch on `code`. The `message` text may change.
 | 400 | `invalid_request` | Body isn't a JSON object; required field missing; wrong type; id list empty or over 100; `added_times` length mismatch; name empty or over 80 chars; description over 300 chars | Fix the request; don't retry as is |
 | 401 | `unauthorized` | Missing, invalid, revoked or expired key | Ask the venue for a new key |
 | 404 | `playlist_not_found` | Playlist id unknown, malformed, or not this venue's | Re-list playlists |
-| 404 | `track_not_found` | A track id in the batch isn't in the catalogue; every ISRC lookup | Drop that id, or match through `search` |
-| 404 | `artist_not_found` / `album_not_found` | An artist or album id isn't in the catalogue; every UPC lookup | Drop that id |
+| 404 | `track_not_found` | A track id in the batch isn't in the catalogue; an ISRC with no verified match | Drop that id, or match through `search` |
+| 404 | `artist_not_found` / `album_not_found` | An artist or album id isn't in the catalogue; a UPC with no verified match | Drop that id, or match through `search` |
 | 404 | `not_found` | Path under `/playlists/` that isn't `/playlists/{id}/tracks` | Check the path |
 | 409 | `playlist_full` | The add would take the playlist past 5,000 tracks | Start a second playlist |
 | 409 | `favorites_full` | The add would take favourite tracks, artists or albums past 5,000 each | Stop adding that kind |
@@ -279,11 +280,11 @@ Errors: `400 invalid_request` (empty `q`, or an unknown `type`).
 
 #### GetTrackIdByISRC and GetTrackIdByISRCAndAlbumName: `GET /tracks/by-isrc?isrc={isrc}&album_name={name}`
 
-`isrc` is required and `album_name` is optional. This endpoint **always returns `404 track_not_found`** (see §9). Fall back to `search`.
+`isrc` is required (hyphens allowed) and `album_name` is optional. Returns one track in the same shape as a `search` track result, or `404 track_not_found` when there's no verified match; then fall back to `search`. See §9 for how matching works.
 
 #### GetAlbumIdByUPC: `GET /albums/by-upc?upc={upc}`
 
-`upc` is required. This endpoint **always returns `404 album_not_found`** (see §9).
+`upc` is required (12–14 digits). Returns one album in the same shape as a `search` album result, or `404 album_not_found`. See §9.
 
 ---
 
@@ -439,7 +440,7 @@ def import_playlist(name, source_tracks):
 
 ## 8. Tools
 
-- **Swagger UI:** `<site>/developers` renders this spec interactively. Click **Authorize** to paste a key, then **Try it out** to call the API from the browser. The API sends `Access-Control-Allow-Origin: *` and answers CORS preflights, so browser calls work from any origin.
+- **Browser clients:** the API sends `Access-Control-Allow-Origin: *` and answers CORS preflights, so browser-based tools can call it from any origin.
 - **OpenAPI 3:** `tmm-openapi.yaml` describes every route, schema and error. In Postman, choose **Import**, then the file. Set the `deployment` server variable, and set the bearer key as the collection's auth.
 - **SDKs:** none. The API is plain JSON over HTTPS, and the examples in §7 are the reference client.
 - **Sandbox:** ask Lobby Lounge for a key on a test venue. Writes made with that key affect only that venue.
@@ -449,7 +450,8 @@ def import_playlist(name, source_tracks):
 ## 9. Catalogue notes for matching
 
 - Lobby Lounge plays a licensed, royalty-free catalogue (sourced from Jamendo), not the major-label catalogue. Most tracks from consumer services won't have a match, so expect high "not found" rates and say so in the import report.
-- The catalogue carries **no ISRC or UPC codes**. Match by `search?type=track` on the track title, then compare artist and duration.
+- The catalogue carries **no ISRC or UPC codes** of its own. `by-isrc` and `by-upc` look the code up on MusicBrainz, then match on title and artist (and duration within ±3 s for tracks). A matching Jamendo track that isn't in the catalogue yet is added. They never return a "closest" guess: when they 404, match by `search?type=track` on the track title and compare artist and duration.
+- Lookups are cached on our side, so repeating one is cheap. A miss caused by MusicBrainz being busy isn't cached; retrying later can succeed.
 - The same song can appear under more than one track id, because it can be listed in several curated playlists. Any of them is a valid match.
 - No endpoint returns audio or stream URLs.
 
@@ -462,7 +464,7 @@ def import_playlist(name, source_tracks):
 | CreatePlaylist, AddTracksToPlaylist, GetUserPlaylists | ✅ |
 | AddTracksToFavoritesTracks, AddArtistsToFavoritesArtists, AddAlbumsToFavoritesAlbums, GetFavoriteCounts | ✅ |
 | Search (track, artist, album) | ✅ |
-| GetTrackIdByISRC, GetTrackIdByISRCAndAlbumName, GetAlbumIdByUPC | ✅ implemented, but always 404 (no codes in the catalogue) |
+| GetTrackIdByISRC, GetTrackIdByISRCAndAlbumName, GetAlbumIdByUPC | ✅ best-effort, via MusicBrainz (§9) |
 | DeleteTrackFromPlaylist, DeleteTracksFromFavoritesTracks (Mirror Syncing) | ✅ |
 | DeletePlaylists (Music Library Organizer) | ✅ |
 | Auto-Login | ⏳ waiting on TMM's partner endpoint and credentials |
