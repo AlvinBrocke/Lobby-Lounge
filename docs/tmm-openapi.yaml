@@ -10,6 +10,8 @@ info:
     Re-adding an existing item returns its existing id. `created_time` and
     `added_times` are validated but not stored. No endpoint returns audio.
 servers:
+  - url: https://third-mink-712.convex.site/tmm/v1
+    description: Staging (test data only; use for integration testing)
   - url: https://{deployment}.convex.site/tmm/v1
     variables:
       deployment:

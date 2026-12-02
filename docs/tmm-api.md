@@ -6,7 +6,8 @@ This API lets TuneMyMusic (TMM) move a user's library into a Lobby Lounge venue.
 
 | | |
 |---|---|
-| Base URL | `https://<deployment>.convex.site/tmm/v1` (Lobby Lounge sends the production host separately) |
+| Base URL (staging) | `https://third-mink-712.convex.site/tmm/v1`: test data only, use it for integration testing |
+| Base URL (production) | `https://<deployment>.convex.site/tmm/v1` (Lobby Lounge sends the production host separately) |
 | Format | JSON request and response bodies, UTF-8 |
 | Auth | `Authorization: Bearer ll_…` (one key per venue) |
 | Batch size | 1–100 ids per request |
