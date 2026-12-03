@@ -1,5 +1,6 @@
 import { httpRouter } from "convex/server";
 import { stripeWebhook } from "./billing";
+import * as openapi from "./openapi";
 import * as tmm from "./tmm";
 
 const http = httpRouter();
@@ -29,5 +30,8 @@ for (const path of ["/playlists", "/favorites/tracks", "/favorites/artists", "/f
   http.route({ path: `${v1}${path}`, method: "OPTIONS", handler: tmm.preflightHttp });
 }
 http.route({ pathPrefix: `${v1}/playlists/`, method: "OPTIONS", handler: tmm.preflightHttp });
+// Public docs: Swagger UI and the raw spec (convex/openapi.ts).
+http.route({ path: `${v1}/docs`, method: "GET", handler: openapi.docsHttp });
+http.route({ path: `${v1}/openapi.yaml`, method: "GET", handler: openapi.specHttp });
 
 export default http;

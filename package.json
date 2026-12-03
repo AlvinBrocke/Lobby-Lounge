@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:convex": "vitest run --config convex/vitest.config.ts",
-    "stripe:sandbox": "bash scripts/stripe-sandbox-setup.sh"
+    "stripe:sandbox": "bash scripts/stripe-sandbox-setup.sh",
+    "openapi": "node scripts/gen-openapi.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.22.0",
