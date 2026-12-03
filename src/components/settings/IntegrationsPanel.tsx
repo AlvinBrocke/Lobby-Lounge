@@ -42,18 +42,20 @@ export function IntegrationsPanel() {
       <CardHeader>
         <CardTitle>TuneMyMusic</CardTitle>
         <CardDescription>
-          Move playlists and favourites from another music service into Lobby Lounge. Keys can create and delete your
-          playlists, so share them only with TuneMyMusic. They expire after 90 days.
+          Move playlists and favourites from another music service into Lobby
+          Lounge. Keys can create and delete your playlists, so share them only
+          with TuneMyMusic. They expire after 90 days.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <div className="text-xs text-muted-foreground">
-          API base URL: <code className="text-foreground break-all">{API_BASE}</code>
-        </div>
-
         {fresh && (
-          <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-3 flex flex-col gap-2">
-            <p className="text-xs font-bold text-foreground">Copy this key now. You won&apos;t be able to see it again.</p>
+          <div
+            role="status"
+            className="rounded-lg border border-primary/30 bg-primary/5 p-3 flex flex-col gap-2"
+          >
+            <p className="text-xs font-bold text-foreground">
+              Copy this key now. You won&apos;t be able to see it again.
+            </p>
             <code className="text-xs break-all text-foreground">{fresh}</code>
             <button
               type="button"
@@ -68,7 +70,12 @@ export function IntegrationsPanel() {
           </div>
         )}
 
-        <button type="button" onClick={generate} disabled={pending} className={`${button} self-start`}>
+        <button
+          type="button"
+          onClick={generate}
+          disabled={pending}
+          className={`${button} self-start`}
+        >
           {pending ? "Creating…" : "Create API key"}
         </button>
 
@@ -85,8 +92,13 @@ export function IntegrationsPanel() {
                   <div className="flex-1 min-w-0 text-xs">
                     <div className="font-bold text-foreground">{t.label}</div>
                     <div className="text-muted-foreground">
-                      Created {formatDate(t._creationTime)} · {expired ? "Expired" : `Expires ${formatDate(t.expiresAt)}`}
-                      {t.lastUsedAt ? ` · Last used ${formatDate(t.lastUsedAt)}` : " · Never used"}
+                      Created {formatDate(t._creationTime)} ·{" "}
+                      {expired
+                        ? "Expired"
+                        : `Expires ${formatDate(t.expiresAt)}`}
+                      {t.lastUsedAt
+                        ? ` · Last used ${formatDate(t.lastUsedAt)}`
+                        : " · Never used"}
                     </div>
                   </div>
                   <button
