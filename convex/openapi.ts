@@ -10,11 +10,15 @@ import { OPENAPI_YAML } from "./lib/openapiSpec";
 // Pinned so a Swagger UI release can't change the page under us.
 const SWAGGER = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14";
 
-/** The spec with this deployment listed first, so "Try it out" calls the backend serving the page. */
+/**
+ * The spec with this deployment as its only server, so "Try it out" calls the backend
+ * serving the page. The file's other servers (staging, the `{deployment}` template) are for
+ * people importing it into Postman, not for a live page.
+ */
 export function specForSite(site: string | undefined): string {
   if (!site) return OPENAPI_YAML;
   return OPENAPI_YAML.replace(
-    /^servers:\n/m,
+    /^servers:\n(?:[ \t].*\n)*/m, // the block: `servers:` plus its indented lines
     `servers:\n  - url: ${site.replace(/\/$/, "")}/tmm/v1\n    description: This deployment\n`,
   );
 }

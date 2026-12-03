@@ -10,9 +10,10 @@ describe("partner API docs", () => {
     expect(OPENAPI_YAML).toBe(specSource);
   });
 
-  it("lists this deployment as the first server", () => {
+  it("lists this deployment as the only server", () => {
     const spec = specForSite("https://example.convex.site/");
-    expect(spec).toContain("servers:\n  - url: https://example.convex.site/tmm/v1\n    description: This deployment\n  - url: https://third-mink-712");
+    expect(spec).toContain("servers:\n  - url: https://example.convex.site/tmm/v1\n    description: This deployment\nsecurity:");
+    expect(spec).not.toContain("{deployment}");
     expect(specForSite(undefined)).toBe(OPENAPI_YAML);
   });
 
