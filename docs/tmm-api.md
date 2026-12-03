@@ -441,6 +441,7 @@ def import_playlist(name, source_tracks):
 
 ## 8. Tools
 
+- **Swagger UI:** `https://<deployment>.convex.site/tmm/v1/docs` renders this spec interactively (staging: `https://third-mink-712.convex.site/tmm/v1/docs`). Click **Authorize** to paste a key, then **Try it out** to call that deployment. The raw spec is at `/tmm/v1/openapi.yaml`.
 - **Browser clients:** the API sends `Access-Control-Allow-Origin: *` and answers CORS preflights, so browser-based tools can call it from any origin.
 - **OpenAPI 3:** `tmm-openapi.yaml` describes every route, schema and error. In Postman, choose **Import**, then the file. Set the `deployment` server variable, and set the bearer key as the collection's auth.
 - **SDKs:** none. The API is plain JSON over HTTPS, and the examples in §7 are the reference client.

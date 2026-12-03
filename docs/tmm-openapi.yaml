@@ -302,7 +302,7 @@ components:
     venueKey:
       type: http
       scheme: bearer
-      description: A venue key (`ll_…`) from Lobby Lounge Settings → Integrations. Valid for 90 days and revocable.
+      description: A venue key (`ll_…`) from Lobby Lounge Settings → Integrations. Valid for 90 days and revocable. In Swagger UI, paste only the key; it adds `Bearer ` itself. Keys work only on the deployment that issued them.
 
   schemas:
     IdList:
