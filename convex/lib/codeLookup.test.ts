@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanIsrc, cleanUpc, isTrackMatch, normalize, pickIsrc, sameArtist } from "./codeLookup";
+import { cleanIsrc, cleanUpc, isTrackMatch, normalize, pickIsrc, pickUpc, sameArtist } from "./codeLookup";
 
 describe("codeLookup helpers", () => {
   it("cleans codes", () => {
@@ -41,5 +41,15 @@ describe("codeLookup helpers", () => {
     expect(pickIsrc(track, [rec(["USRC17607839"], null)])).toBeNull(); // no length
     expect(pickIsrc(track, [rec(["USRC17607839"], 300000)])).toBeNull(); // other version
     expect(pickIsrc(track, [rec(["USRC17607839"], 242000, "Velvet Road (Remix)")])).toBeNull();
+  });
+
+  it("picks a UPC only when matching releases agree on one", () => {
+    const target = { album: "Night Drive", artist: "Kai Moreno" };
+    const rel = (upc: string | null, album = "Night Drive", artist = "Kai Moreno") => ({ album, artist, upc });
+    expect(pickUpc(target, [rel("886443927087"), rel(null), rel("886443927087")])).toBe("886443927087");
+    expect(pickUpc(target, [rel("886443927087"), rel("724384960650")])).toBeNull(); // ambiguous
+    expect(pickUpc(target, [rel("886443927087", "Day Drive")])).toBeNull();
+    expect(pickUpc(target, [rel("886443927087", "Night Drive", "Someone Else")])).toBeNull();
+    expect(pickUpc(target, [rel("88644392708x"), rel("724384960650")])).toBe("724384960650"); // malformed ignored
   });
 });

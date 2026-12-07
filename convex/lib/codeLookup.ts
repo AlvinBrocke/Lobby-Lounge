@@ -1,4 +1,9 @@
 /** Pure helpers for matching ISRC/UPC metadata to catalogue tracks (convex/codeLookup.ts). */
+import { v, type Infer } from "convex/values";
+
+/** Where a stored code came from (`tracks.isrcSource` / `upcSource`). */
+export const codeSource = v.union(v.literal("musicbrainz"), v.literal("deezer"));
+export type CodeSource = Infer<typeof codeSource>;
 
 /** 12-character ISRC (hyphens/spaces allowed on input), or null if malformed. */
 export function cleanIsrc(raw: string): string | null {
@@ -82,6 +87,21 @@ export function pickIsrc(track: { name: string; artist?: string; duration?: numb
       const code = cleanIsrc(raw);
       if (code) codes.add(code);
     }
+  }
+  return codes.size === 1 ? [...codes][0] : null;
+}
+
+/** A release from MusicBrainz or Deezer, reduced to what `pickUpc` compares. */
+export interface UpcCandidate extends AlbumTarget {
+  upc: string | null;
+}
+
+/** The single barcode shared by every candidate that matches the album, or null (no match, or they disagree). */
+export function pickUpc(target: AlbumTarget, candidates: UpcCandidate[]): string | null {
+  const codes = new Set<string>();
+  for (const c of candidates) {
+    const code = c.upc && isAlbumMatch({ album: c.album, artist: c.artist }, target) ? cleanUpc(c.upc) : null;
+    if (code) codes.add(code);
   }
   return codes.size === 1 ? [...codes][0] : null;
 }

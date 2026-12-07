@@ -273,7 +273,7 @@ export const search = internalQuery({
         .query("tracks")
         .withSearchIndex("search_name", (q) => q.search("name", query))
         .take(SEARCH_LIMIT);
-      return tracks.map((t) => ({ id: t._id, name: t.name, artists: t.artist ? [t.artist] : [], duration: t.duration ?? null }));
+      return tracks.map((t) => ({ id: t._id, name: t.name, artists: t.artist ? [t.artist] : [], duration: t.duration ?? null, isrc: t.isrc ?? null }));
     }
     if (type === "artist") {
       // One row per song, so read more than we return and group.
@@ -304,14 +304,20 @@ async function albumRow(ctx: QueryCtx, artist: string, album: string) {
     .filter((q) => q.eq(q.field("album"), album))
     .collect();
   // The Jamendo sync can store a song more than once; count it once.
-  return { id: encodeKey(`${artist}${ALBUM_SEP}${album}`), name: album, artists: [artist], trackCount: new Set(rows.map((r) => r.name)).size };
+  return {
+    id: encodeKey(`${artist}${ALBUM_SEP}${album}`),
+    name: album,
+    artists: [artist],
+    trackCount: new Set(rows.map((r) => r.name)).size,
+    upc: rows.find((r) => r.upc)?.upc ?? null,
+  };
 }
 
 export const trackSummary = internalQuery({
   args: { id: v.id("tracks") },
   handler: async (ctx, { id }) => {
     const t = await ctx.db.get(id);
-    return t && { id: t._id, name: t.name, artists: t.artist ? [t.artist] : [], duration: t.duration ?? null };
+    return t && { id: t._id, name: t.name, artists: t.artist ? [t.artist] : [], duration: t.duration ?? null, isrc: t.isrc ?? null };
   },
 });
 
