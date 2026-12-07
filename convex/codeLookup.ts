@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { internalMutation, internalQuery, type ActionCtx } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery, type ActionCtx, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { JAMENDO_TRACKS_URL, type JamendoTrack } from "./jamendo";
@@ -8,8 +8,10 @@ import {
   type TrackTarget,
   creditName,
   isAlbumMatch,
+  type IsrcCandidate,
   isTrackMatch,
   normalize,
+  pickIsrc,
 } from "./lib/codeLookup";
 import { decodeEntities } from "./lib/text";
 
@@ -51,13 +53,18 @@ export const saveLookup = internalMutation({
     trackId: v.optional(v.id("tracks")),
     album: v.optional(v.object({ artist: v.string(), name: v.string() })),
   },
-  handler: async (ctx, { code, trackId, album }) => {
-    const doc = { code, checkedAt: Date.now(), ...(trackId && { trackId }), ...(album && { album }) };
-    const row = await ctx.db.query("codeLookups").withIndex("by_code", (q) => q.eq("code", code)).unique();
-    if (row) await ctx.db.replace(row._id, doc);
-    else await ctx.db.insert("codeLookups", doc);
-  },
+  handler: (ctx, args) => upsertLookup(ctx, args),
 });
+
+async function upsertLookup(
+  ctx: MutationCtx,
+  { code, trackId, album }: { code: string; trackId?: Id<"tracks">; album?: { artist: string; name: string } },
+) {
+  const doc = { code, checkedAt: Date.now(), ...(trackId && { trackId }), ...(album && { album }) };
+  const row = await ctx.db.query("codeLookups").withIndex("by_code", (q) => q.eq("code", code)).unique();
+  if (row) await ctx.db.replace(row._id, doc);
+  else await ctx.db.insert("codeLookups", doc);
+}
 
 /* ── Catalogue ───────────────────────────────────────────────────────────── */
 
@@ -230,3 +237,99 @@ export async function resolveUpc(ctx: ActionCtx, upc: string): Promise<{ artist:
     return null;
   }
 }
+
+/* ── ISRC backfill for our own catalogue ─────────────────────────────────── */
+
+/** Quoted MusicBrainz search phrase; quotes and backslashes would break out of it. */
+const phrase = (s: string) => `"${s.replace(/[\\"]/g, " ")}"`;
+
+const BACKFILL_BATCH = 50;
+const MB_GAP_MS = 2000; // MusicBrainz asks for ≤1 req/s and still 503s at 1.1 s
+const DEEZER_GAP_MS = 150; // Deezer allows 50 requests per 5 s
+const DEEZER_SEARCH_URL = "https://api.deezer.com/search";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Deezer search hits (they include `isrc`). Plain text, not `artist:"…" track:"…"`, which
+ * misses most indie tracks; `pickIsrc` does the filtering. Errors, quota included, come as 200 + `error`.
+ */
+async function deezerCandidates(name: string, artist: string): Promise<IsrcCandidate[]> {
+  const url = `${DEEZER_SEARCH_URL}?q=${encodeURIComponent(`${artist} ${name}`)}&limit=25`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Deezer ${res.status}`);
+  type Hit = { title: string; duration?: number; isrc?: string; artist?: { name: string } };
+  const data: { data?: Hit[]; error?: { message?: string } } = await res.json();
+  if (data.error) throw new Error(`Deezer: ${data.error.message ?? "error"}`);
+  return (data.data ?? []).map((h) => ({
+    title: h.title,
+    artist: h.artist?.name ?? "",
+    durationSec: h.duration || null,
+    isrcs: h.isrc ? [h.isrc] : [],
+  }));
+}
+
+async function musicBrainzCandidates(name: string, artist: string): Promise<IsrcCandidate[]> {
+  type Recording = { title: string; length?: number | null; "artist-credit"?: Credit; isrcs?: string[] };
+  const query = `recording:${phrase(name)} AND artist:${phrase(artist)}`;
+  const data = await musicBrainz<{ recordings?: Recording[] }>(`recording?query=${encodeURIComponent(query)}&limit=25&fmt=json`);
+  return (data?.recordings ?? []).map((r) => ({
+    title: r.title,
+    artist: creditName(r["artist-credit"]),
+    durationSec: r.length ? Math.round(r.length / 1000) : null,
+    isrcs: r.isrcs ?? [],
+  }));
+}
+
+export const uncheckedTracks = internalQuery({
+  args: { limit: v.number() },
+  handler: (ctx, { limit }) =>
+    ctx.db.query("tracks").withIndex("by_isrc_checked", (q) => q.eq("isrcCheckedAt", undefined)).take(limit),
+});
+
+export const setTrackIsrc = internalMutation({
+  args: { trackId: v.id("tracks"), isrc: v.optional(v.string()) },
+  handler: async (ctx, { trackId, isrc }) => {
+    await ctx.db.patch(trackId, { isrc, isrcCheckedAt: Date.now() });
+    // Prime the partner API's cache so `tracks/by-isrc` finds it without calling MusicBrainz.
+    if (isrc) await upsertLookup(ctx, { code: `isrc:${isrc}`, trackId });
+  },
+});
+
+/**
+ * Looks up an ISRC (Deezer, then MusicBrainz) for every track not checked yet, one batch per run, rescheduling itself
+ * until done: `npx convex run codeLookup:backfillIsrcs` (add `--prod` for production).
+ * Stops if a whole batch fails (MusicBrainz down), leaving those rows for the next run.
+ */
+export const backfillIsrcs = internalAction({
+  args: {},
+  handler: async (ctx) => {
+    const tracks = await ctx.runQuery(internal.codeLookup.uncheckedTracks, { limit: BACKFILL_BATCH });
+    let found = 0;
+    let failed = 0;
+    for (const track of tracks) {
+      try {
+        let isrc: string | null = null;
+        if (track.artist) {
+          // Deezer first: wider catalogue and a looser rate limit. MusicBrainz only on a miss.
+          isrc = pickIsrc(track, await deezerCandidates(track.name, track.artist));
+          await sleep(DEEZER_GAP_MS);
+          if (!isrc) {
+            isrc = pickIsrc(track, await musicBrainzCandidates(track.name, track.artist));
+            await sleep(MB_GAP_MS);
+          }
+        }
+        await ctx.runMutation(internal.codeLookup.setTrackIsrc, { trackId: track._id, isrc: isrc ?? undefined });
+        if (isrc) found++;
+      } catch (err) {
+        failed++;
+        console.warn(`backfillIsrcs ${track._id}:`, err instanceof Error ? err.message : err);
+        await sleep(MB_GAP_MS * 5); // back off after a 503 / quota error
+      }
+    }
+    console.log(`backfillIsrcs: ${tracks.length} checked, ${found} ISRCs found, ${failed} failed`);
+    if (tracks.length === BACKFILL_BATCH && failed < tracks.length) {
+      await ctx.scheduler.runAfter(0, internal.codeLookup.backfillIsrcs, {});
+    }
+  },
+});

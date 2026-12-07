@@ -50,12 +50,18 @@ export default defineSchema({
     energy: v.optional(v.string()), // 'low' | 'mid' | 'high'
     audioUrl: v.optional(v.string()),
     coverImage: v.optional(v.string()),
+    // From Deezer / MusicBrainz via `codeLookup:backfillIsrcs`. `isrcCheckedAt` is set even when
+    // nothing was found, so the backfill only visits rows where it's still unset.
+    isrc: v.optional(v.string()),
+    isrcCheckedAt: v.optional(v.number()),
   })
     .searchIndex("search_name", { searchField: "name" })
     // Partner API artist/album search (convex/tmm.ts).
     .searchIndex("search_artist", { searchField: "artist" })
     .searchIndex("search_album", { searchField: "album" })
-    .index("by_artist", ["artist"]),
+    .index("by_artist", ["artist"])
+    .index("by_isrc", ["isrc"])
+    .index("by_isrc_checked", ["isrcCheckedAt"]),
 
   // Partner API ISRC/UPC lookups resolved via MusicBrainz → Jamendo (convex/codeLookup.ts).
   // Neither `trackId` nor `album` set = a cached miss, retried after MISS_TTL_MS.

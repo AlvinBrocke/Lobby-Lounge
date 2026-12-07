@@ -63,3 +63,25 @@ export function isAlbumMatch(c: { album?: string; artist?: string }, t: AlbumTar
 export function creditName(credit: { name: string; joinphrase?: string }[] | undefined): string {
   return (credit ?? []).map((c) => c.name + (c.joinphrase ?? "")).join("").trim();
 }
+
+/** A recording from MusicBrainz or Deezer, reduced to what `pickIsrc` compares. */
+export interface IsrcCandidate extends TrackTarget {
+  isrcs: string[];
+}
+
+/**
+ * The ISRC for one of our tracks: the single code shared by every candidate that matches it,
+ * or null when none match or they disagree. Stricter than the partner lookup: a candidate
+ * without a duration can't vouch for a code.
+ */
+export function pickIsrc(track: { name: string; artist?: string; duration?: number | null }, candidates: IsrcCandidate[]): string | null {
+  const codes = new Set<string>();
+  for (const c of candidates) {
+    if (c.durationSec == null || !isTrackMatch(track, c)) continue;
+    for (const raw of c.isrcs) {
+      const code = cleanIsrc(raw);
+      if (code) codes.add(code);
+    }
+  }
+  return codes.size === 1 ? [...codes][0] : null;
+}
