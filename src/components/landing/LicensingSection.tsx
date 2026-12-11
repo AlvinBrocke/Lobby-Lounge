@@ -1,79 +1,64 @@
 import React from "react";
-import { ArrowUpRight, Check } from "lucide-react";
+import { Building2, Disc3, FileMusic, RefreshCw, ShieldCheck } from "lucide-react";
 
-const features = [
+const rows = [
   {
     title: "Fully licensed",
     desc: "Every track is cleared for commercial use. No royalty collectors, no copyright strikes, no surprise invoices.",
+    icon: ShieldCheck,
   },
   {
     title: "Curated weekly",
     desc: "Curated playlists get new tracks every week, so regulars and staff never hear the same rotation on repeat.",
+    icon: RefreshCw,
+  },
+  {
+    title: "Sound recording, covered",
+    desc: "The license for the recorded track itself is included in the L&L Basic Plan.",
+    icon: Disc3,
+  },
+  {
+    title: "Publishing, covered",
+    desc: "The license for the song's composition and lyrics is included too, pre-cleared with independent artists and labels.",
+    icon: FileMusic,
+  },
+  {
+    title: "Public performance, the one left",
+    desc: "Handled separately with U.S. PROs: ASCAP, BMI, SESAC & GMR.",
+    icon: Building2,
   },
 ];
 
-const covered = [
-  { name: "Sound recording", note: "The recorded track itself" },
-  { name: "Publishing", note: "The song's composition & lyrics" },
-];
-
+// Numbered rows: index on the left, copy in the middle, a line icon on the right.
 export const LicensingSection = () => (
   <section id="licensing" className="scroll-mt-20 py-24 md:py-36">
-    <div className="ll-container max-w-[1320px]">
-      <h2 data-ll-reveal className="ll-h2 max-w-3xl">Excellent music for every space</h2>
-
-      <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-12">
-        {/* Stat: MRC Data × Soundtrack Your Brand, B2B study, 2021 */}
-        <article
-          data-ll-reveal
-          className="relative overflow-hidden rounded-3xl p-8 md:col-span-7 md:row-span-2 md:p-12"
-          style={{ background: "linear-gradient(150deg, #151F6C 0%, #0E3A5A 55%, #136B6A 100%)" }}
-        >
-          <p className="text-[96px] font-semibold leading-none tracking-[-0.06em] tabular-nums md:text-[168px]">56%</p>
-          <p className="mt-6 max-w-md text-xl font-medium leading-snug text-white md:text-2xl">
-            of business owners don&apos;t know a personal Spotify or Apple Music subscription isn&apos;t licensed for commercial use.
+    <div className="ll-container max-w-[1000px]">
+      <div className="md:grid md:grid-cols-[180px_1fr]" data-ll-reveal>
+        <p className="ll-eyebrow md:pt-4">Licensing</p>
+        <div>
+          <h2 className="ll-h2 mt-5 md:mt-0">Two rights on us. Handle the one left.</h2>
+          <p className="ll-lead mt-6">
+            Excellent music for every space, cleared for business use so you can focus on running your venue.
           </p>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-white/75">
-            Every track in Lobby &amp; Lounge is, so you can stop worrying about licensing and start building your brand sound.
-          </p>
-          <p className="mt-8 text-sm text-white/60">Source: MRC Data × Soundtrack Your Brand, B2B study, 2021</p>
-        </article>
-
-        {features.map((f) => (
-          <article key={f.title} data-ll-reveal className="ll-glass rounded-3xl p-8 md:col-span-5">
-            <h3 className="text-2xl font-semibold tracking-tight">{f.title}</h3>
-            <p className="mt-3 text-base leading-relaxed text-ll-text-2">{f.desc}</p>
-          </article>
-        ))}
-
-        <article data-ll-reveal className="ll-glass rounded-3xl p-8 md:col-span-7 md:p-10">
-          <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">Two rights on us. Handle the one left.</h3>
-          <p className="mt-3 max-w-lg text-base leading-relaxed text-ll-text-2">
-            The L&amp;L Basic Plan covers pre-cleared sound recording and publishing licenses with independent artists and labels.
-          </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {covered.map(({ name, note }) => (
-              <li key={name} className="flex gap-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ll-teal-ink text-[#04201d]">
-                  <Check className="h-4 w-4" strokeWidth={2.5} aria-label="Covered" />
-                </span>
-                <div>
-                  <p className="font-semibold">{name}</p>
-                  <p className="text-sm text-ll-text-2">{note}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </article>
-
-        <article data-ll-reveal className="flex flex-col rounded-3xl bg-ll-teal-ink p-8 text-[#04201d] md:col-span-5 md:p-10">
-          <ArrowUpRight className="h-7 w-7" aria-label="Handled separately" />
-          <h3 className="mt-auto pt-10 text-2xl font-semibold tracking-tight md:text-3xl">Public performance</h3>
-          <p className="mt-3 text-base leading-relaxed">
-            Handled separately with U.S. PROs: ASCAP, BMI, SESAC &amp; GMR.
-          </p>
-        </article>
+        </div>
       </div>
+
+      <ol className="mt-14 border-t border-ll-line md:mt-20">
+        {rows.map(({ title, desc, icon: Icon }, i) => (
+          <li
+            key={title}
+            data-ll-reveal
+            className="grid grid-cols-[1fr_auto] gap-x-6 border-b border-ll-line py-9 md:grid-cols-[180px_1fr_auto]"
+          >
+            <span className="ll-eyebrow col-span-2 mb-3 md:col-span-1 md:mb-0 md:pt-1.5">0{i + 1}</span>
+            <div className="max-w-md">
+              <h3 className="ll-h3">{title}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-ll-text-2">{desc}</p>
+            </div>
+            <Icon className="h-9 w-9 text-ll-teal-ink" strokeWidth={1.25} aria-hidden />
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 );

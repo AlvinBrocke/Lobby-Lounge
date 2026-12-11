@@ -12,7 +12,6 @@ gsap.registerPlugin(ScrollTrigger);
  *   data-ll-reveal    fades/rises in once, batched per scroll frame
  *   data-ll-parallax  drifts up while its section scrolls out (the hero image)
  *   data-ll-scrub     its .ll-word children light up word by word with scroll
- *   data-ll-step      dims until it reaches the middle of the viewport
  * Nothing is hidden unless the visitor allows motion, and matchMedia reverts
  * every tween and ScrollTrigger on unmount.
  */
@@ -49,16 +48,6 @@ export function LandingMotion() {
             scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 45%", scrub: true },
           },
         );
-      });
-
-      gsap.utils.toArray<HTMLElement>("[data-ll-step]").forEach((el) => {
-        gsap.set(el, { opacity: 0.35 });
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 62%",
-          end: "bottom 38%",
-          onToggle: ({ isActive }) => gsap.to(el, { opacity: isActive ? 1 : 0.35, duration: 0.4, overwrite: true }),
-        });
       });
     });
 

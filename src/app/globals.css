@@ -81,37 +81,41 @@
 /* In @layer components so Tailwind utilities (mt-*, pb-*…) can override them. */
 @layer components {
   /* Marketing type scale — deliberately modest */
+  /* Light-weight display type, tight tracking: the echofi register. */
   .ll-h1 {
-    font-size: clamp(44px, 7.2vw, 104px);
-    font-weight: 600;
-    line-height: 0.96;
-    letter-spacing: -0.045em;
+    font-size: clamp(46px, 6.6vw, 100px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.05em;
     text-wrap: balance;
   }
   .ll-h2 {
-    font-size: clamp(34px, 4.4vw, 60px);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    font-size: clamp(34px, 4.2vw, 60px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
   .ll-h3 {
-    font-size: 19px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
   .ll-lead {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.6;
     color: var(--ll-text-2);
     max-width: 34rem;
     text-wrap: pretty;
   }
+  /* Tiny uppercase section label. */
   .ll-eyebrow {
-    font-size: 14px;
+    font-size: 11px;
     font-weight: 500;
-    color: var(--ll-teal-ink);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ll-text-3, var(--ll-text-2));
   }
   .ll-container {
     width: 100%;
@@ -164,23 +168,27 @@
 }
 /* ── Landing: dark theme ─────────────────────────────────
    Re-points the light marketing tokens, so every bg-ll-* / text-ll-* utility
-   (and the shared Navigation/Footer) turns dark inside .ll-dark only. */
+   (and the shared Navigation/Footer) turns dark inside .ll-dark only.
+   Neutral near-black with white text at stepped opacities, one teal accent. */
 .ll-dark {
-  --ll-paper: #060912;
-  --ll-paper-2: #0B101B;
-  --ll-text: #F3F5F8;
-  --ll-text-2: rgba(243, 245, 248, .68);
+  --ll-paper: #0D0D0D;
+  --ll-paper-2: #121212;
+  --ll-text: #FFFFFF;
+  --ll-text-2: rgba(255, 255, 255, .7);
+  --ll-text-3: rgba(255, 255, 255, .5);
   --ll-line: rgba(255, 255, 255, .1);
-  --ll-teal-ink: #4ECDC4; /* 10:1 on --ll-paper */
+  --ll-teal-ink: #4ECDC4; /* 11:1 on --ll-paper */
   background: var(--ll-paper);
   color: var(--ll-text);
   color-scheme: dark;
 }
 .ll-dark .ll-btn-primary { background: #4ECDC4; color: #04201d; }
 .ll-dark .ll-btn-primary:hover { background: #74dad3; }
-.ll-dark .ll-btn-secondary:hover { border-color: rgba(255, 255, 255, .32); background: rgba(255, 255, 255, .06); }
+.ll-dark .ll-btn-secondary { background: var(--ll-paper); }
+.ll-dark .ll-btn-secondary:hover { border-color: rgba(255, 255, 255, .32); background: #1a1a1a; }
 .ll-dark .ll-btn-ink { background: var(--ll-paper); color: #fff; }
-.ll-dark .ll-btn-ink:hover { background: #151c2c; }
+.ll-dark .ll-btn-ink:hover { background: #222; }
+.ll-btn-lg { height: 58px; padding: 0 32px; font-size: 16px; }
 .ll-dark :is(.ll-btn, .ll-link):focus-visible { outline-color: #4ECDC4; }
 .ll-dark .ll-on-teal :is(.ll-btn, .ll-link):focus-visible { outline-color: #04201d; }
 
@@ -189,28 +197,17 @@
 .ll-dark .ll-on-dark { display: block; }
 .ll-dark .ll-on-light { display: none; }
 
-/* Frosted card: 1px hairline + blur over the dark canvas. */
-.ll-glass {
-  border: 1px solid var(--ll-line);
-  background: rgba(255, 255, 255, .035);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .ll-glass { background: var(--ll-paper-2); backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
+/* Soft solid card: a faint white wash, no border, generous radius. */
+.ll-card { background: rgba(255, 255, 255, .05); border-radius: 20px; }
 
-/* Edge fade for the marquee and the hero image. */
-.ll-fade-x { mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
-.ll-fade-round { mask-image: radial-gradient(closest-side, #000 72%, transparent); }
-
-.ll-track { animation: ll-marquee 70s linear infinite; }
-.ll-marquee:hover .ll-track,
-section:has(.ll-marquee-pause:checked) .ll-track { animation-play-state: paused; }
+/* Thin concentric rings radiating from the top centre, faded at the edges. */
+.ll-rings {
+  background: repeating-radial-gradient(circle at 50% 22%, transparent 0 151px, rgba(255, 255, 255, .07) 152px, transparent 153px);
+  mask-image: radial-gradient(circle at 50% 22%, #000 25%, transparent 72%);
+}
 
 /* Dark scrollbar and overscroll area on the landing page only. */
-html:has(.ll-dark) { color-scheme: dark; background: #060912; }
+html:has(.ll-dark) { color-scheme: dark; background: #0D0D0D; }
 
 /* Hero entrance runs in CSS so it never flashes hidden-then-shown on hydration. */
 @keyframes ll-rise {
@@ -220,11 +217,6 @@ html:has(.ll-dark) { color-scheme: dark; background: #060912; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .ll-rise { animation: ll-rise .9s var(--ll-ease) both; animation-delay: var(--d, 0s); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ll-track { animation: none; }
-  .ll-marquee { overflow-x: auto; }
-  label:has(.ll-marquee-pause) { display: none; }
 }
 
 /* ── Dashboard EQ animation ──────────────────────────── */

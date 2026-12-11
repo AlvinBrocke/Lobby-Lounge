@@ -2,8 +2,6 @@ import React from "react";
 import Image from "next/image";
 import { LandingVideo } from "@/components/landing/LandingVideo";
 
-const STATEMENT = "Leave guests wondering why your venue sounds so great.";
-
 const points = [
   "Employees playing private music might hurt your brand.",
   "LLCs separate personal and business affairs. Do the same with playlists: press play on track lists that reflect your business.",
@@ -13,14 +11,10 @@ const points = [
 export const BrandSection = () => (
   <section id="your-sound" className="scroll-mt-20 py-24 md:py-36">
     <div className="ll-container max-w-[1320px]">
-      {/* Words are split on the server; LandingMotion lights them up with scroll. */}
-      <h2 data-ll-scrub className="ll-h2 max-w-5xl md:text-[clamp(40px,5.6vw,80px)]" aria-label={STATEMENT}>
-        {STATEMENT.split(" ").map((word, i) => (
-          <span key={`${word}-${i}`} aria-hidden className="ll-word">
-            {word}{" "}
-          </span>
-        ))}
-      </h2>
+      <div data-ll-reveal>
+        <p className="ll-eyebrow">Your sound</p>
+        <h2 className="ll-h2 mt-5 max-w-4xl">Leave guests wondering why your venue sounds so great</h2>
+      </div>
 
       <div className="mt-16 grid items-center gap-10 md:mt-24 md:grid-cols-[0.9fr_1fr] md:gap-16">
         <div data-ll-reveal>
@@ -30,12 +24,12 @@ export const BrandSection = () => (
             width={1080}
             height={1080}
             sizes="(min-width: 768px) 560px, 100vw"
-            className="aspect-square h-auto w-full rounded-3xl object-cover"
+            className="aspect-square h-auto w-full rounded-[20px] object-cover"
           />
         </div>
 
         <div data-ll-reveal>
-          <h3 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+          <h3 className="text-3xl leading-tight tracking-[-0.03em] md:text-4xl">
             Personal streaming doesn&apos;t only attract fines. It hurts your brand.
           </h3>
           <ul className="mt-8 grid gap-6">
@@ -48,7 +42,7 @@ export const BrandSection = () => (
         </div>
       </div>
 
-      <div data-ll-reveal className="ll-glass mt-20 grid items-center gap-8 rounded-3xl p-6 md:mt-28 md:grid-cols-[1.2fr_1fr] md:gap-12 md:p-10">
+      <div data-ll-reveal className="ll-card mt-20 grid items-center gap-8 p-6 md:mt-28 md:grid-cols-[1.2fr_1fr] md:gap-12 md:p-10">
         <figure>
           <LandingVideo
             src="/videos/landing/artist-pay.mp4"
@@ -60,7 +54,7 @@ export const BrandSection = () => (
           </figcaption>
         </figure>
         <div>
-          <h3 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+          <h3 className="text-3xl leading-tight tracking-[-0.03em] md:text-4xl">
             Reward musicians for their contributions to your space.
           </h3>
           <p className="mt-5 text-lg leading-relaxed text-ll-text-2">

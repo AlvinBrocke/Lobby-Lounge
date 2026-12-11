@@ -1,9 +1,10 @@
 import { Navigation } from "@/components/landing/Navigation";
 import { Hero } from "@/components/landing/Hero";
-import { BusinessTypes } from "@/components/landing/BusinessTypes";
+import { Intro } from "@/components/landing/Intro";
 import { ControlSection } from "@/components/landing/ControlSection";
-import { CatalogBand } from "@/components/landing/CatalogBand";
+import { AtmosphereBand } from "@/components/landing/AtmosphereBand";
 import { LicensingSection } from "@/components/landing/LicensingSection";
+import { CatalogBand } from "@/components/landing/CatalogBand";
 import { StreamingWarning } from "@/components/landing/StreamingWarning";
 import { BrandSection } from "@/components/landing/BrandSection";
 import { StatsSection } from "@/components/landing/StatsSection";
@@ -19,10 +20,11 @@ export default function LandingPage() {
 
       <main>
         <Hero />
-        <BusinessTypes />
+        <Intro />
         <ControlSection />
-        <CatalogBand />
+        <AtmosphereBand />
         <LicensingSection />
+        <CatalogBand />
         <StreamingWarning />
         <BrandSection />
         <StatsSection />

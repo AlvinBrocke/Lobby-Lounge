@@ -26,13 +26,14 @@ export const PricingSection = () => (
     />
 
     <div className="ll-container text-center" data-ll-reveal>
-      <h2 className="ll-h2">One simple plan</h2>
+      <p className="ll-eyebrow">Pricing</p>
+      <h2 className="ll-h2 mt-5">One simple plan</h2>
       <p className="ll-lead mx-auto mt-5">
         Free for your first month. No credit card, no commitment. Add a payment method only when your trial ends.
       </p>
     </div>
 
-    <article data-ll-reveal className="ll-glass mx-auto mt-14 w-[calc(100%-48px)] max-w-[480px] rounded-3xl p-8 md:p-10">
+    <article data-ll-reveal className="ll-card mx-auto mt-14 w-[calc(100%-48px)] max-w-[480px] p-8 md:p-10">
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-base font-semibold">{plan.name}</h3>
         <span className="rounded-full bg-[rgba(78,205,196,.14)] px-3 py-1 text-sm font-medium text-ll-teal-ink">
@@ -41,7 +42,7 @@ export const PricingSection = () => (
       </div>
 
       <p className="mt-8 flex items-baseline gap-2">
-        <span className="text-7xl font-semibold tracking-[-0.05em] tabular-nums">{plan.price}</span>
+        <span className="text-7xl font-light tracking-[-0.05em] tabular-nums">{plan.price}</span>
         <span className="text-base text-ll-text-2">{plan.period}</span>
       </p>
       <p className="mt-3 text-base text-ll-text-2">{plan.desc}</p>
