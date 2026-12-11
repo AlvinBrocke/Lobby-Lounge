@@ -20,7 +20,7 @@ const sections = [
 
 export default function TermsOfServicePage() {
   return (
-    <LegalPage title="Terms of Service" lastUpdated="September 19, 2026" sections={sections}>
+    <LegalPage title="Terms of Service" lastUpdated="December 11, 2026" sections={sections}>
       <Notice>
         THIS AGREEMENT GOVERNS COMMERCIAL PUBLIC PERFORMANCE BACKGROUND MUSIC LICENSING. STANDARD CONSUMER SERVICES (SPOTIFY, APPLE MUSIC, ETC.) DO NOT LEGALLY AUTHORIZE BACKGROUND PLAYBACK IN PUBLIC ESTABLISHMENTS. PLEASE REVIEW <A href="#arbitration">SECTION 8</A> REGARDING MANDATORY ARBITRATION IN NORTH CAROLINA AND CLASS ACTION LITIGATION WAIVERS.
       </Notice>
@@ -88,7 +88,7 @@ export default function TermsOfServicePage() {
           rows={[
             { label: "Entity", value: "Lobby & Lounge Music Inc." },
             { label: "Attention", value: "Legal Department" },
-            { label: "Email", value: <><Email address="legal@lobbyloungeinc.com" /> / <Email address="alvin@lobbyloungeinc.com" /></> },
+            { label: "Email", value: <><Email address="legal@lobbyloungemusic.com" /> / <Email address="alvin@lobbyloungemusic.com" /></> },
             { label: "Telephone", value: <Phone number="+1 (919) 438-3093" /> },
           ]}
         />

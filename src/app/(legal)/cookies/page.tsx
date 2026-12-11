@@ -20,9 +20,9 @@ const targeting = { value: "Targeting / Sharing", tone: "warn" as const };
 
 export default function CookiesPolicyPage() {
   return (
-    <LegalPage title="Cookies Policy" lastUpdated="September 19, 2026" sections={sections}>
+    <LegalPage title="Cookies Policy" lastUpdated="December 11, 2026" sections={sections}>
       <p>
-        This Cookies Policy (&quot;Cookie Policy&quot;) outlines how Lobby &amp; Lounge Music Inc. (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) utilizes cookies, web beacons, pixels, and browser local storage across our commercial music streaming web application at <A href="https://lobby-lounge.vercel.app/">https://lobby-lounge.vercel.app/</A> (the &quot;Services&quot;). This notice should be read in tandem with our <A href="/privacy">Privacy Policy</A> and <A href="/terms">Terms of Service</A>.
+        This Cookies Policy (&quot;Cookie Policy&quot;) outlines how Lobby &amp; Lounge Music Inc. (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) utilizes cookies, web beacons, pixels, and browser local storage across our commercial music streaming web application at <A href="https://www.lobbyloungemusic.com/">https://www.lobbyloungemusic.com/</A> (the &quot;Services&quot;). This notice should be read in tandem with our <A href="/privacy">Privacy Policy</A> and <A href="/terms">Terms of Service</A>.
       </p>
 
       <div style={{ height: 24 }} />
@@ -84,7 +84,7 @@ export default function CookiesPolicyPage() {
           rows={[
             { label: "Entity", value: "Lobby & Lounge Music Inc." },
             { label: "Attention", value: "Data Protection Officer (DPO)" },
-            { label: "Email", value: <><Email address="privacy@lobbyloungeinc.com" /> / <Email address="alvin@lobbyloungeinc.com" /></> },
+            { label: "Email", value: <><Email address="privacy@lobbyloungemusic.com" /> / <Email address="alvin@lobbyloungemusic.com" /></> },
             { label: "Telephone", value: <Phone number="+1 (919) 438-3093" /> },
           ]}
         />

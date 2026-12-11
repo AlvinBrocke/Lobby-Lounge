@@ -34,15 +34,15 @@ const ccpaRequestBody = [
   "",
   "Additional details:",
 ].join("\n");
-const ccpaRequestHref = `mailto:privacy@lobbyloungeinc.com?subject=${encodeURIComponent("CCPA Request")}&body=${encodeURIComponent(ccpaRequestBody)}`;
-const shineTheLightHref = `mailto:privacy@lobbyloungeinc.com?subject=${encodeURIComponent("Shine the Light Request")}`;
+const ccpaRequestHref = `mailto:privacy@lobbyloungemusic.com?subject=${encodeURIComponent("CCPA Request")}&body=${encodeURIComponent(ccpaRequestBody)}`;
+const shineTheLightHref = `mailto:privacy@lobbyloungemusic.com?subject=${encodeURIComponent("Shine the Light Request")}`;
 
 const yes = { value: "YES", tone: "yes" as const };
 const no = { value: "NO", tone: "no" as const };
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage title="Privacy Policy" lastUpdated="September 17, 2026" sections={sections}>
+    <LegalPage title="Privacy Policy" lastUpdated="December 11, 2026" sections={sections}>
       <p>This Privacy Policy includes important information about your personal data and we encourage you to read it carefully.</p>
 
       <Sub title="Welcome">
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
           We provide legal, expertly curated music solutions for hospitality businesses (restaurants, hotels, cafés, and retail) designed to set the perfect atmosphere for business owners in their establishments. This Privacy Policy for Lobby &amp; Lounge Music Inc. (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;), describes how and why we might access, collect, store, use, and/or share (&quot;process&quot;) your personal information when you use our services (&quot;Services&quot;), including when you:
         </p>
         <ul>
-          <li><strong>Visit our website</strong> at <A href="https://lobby-lounge.vercel.app/">https://lobby-lounge.vercel.app/</A> or any website of ours that links to this Privacy Policy</li>
+          <li><strong>Visit our website</strong> at <A href="https://www.lobbyloungemusic.com/">https://www.lobbyloungemusic.com/</A> or any website of ours that links to this Privacy Policy</li>
           <li><strong>Use Lobby &amp; Lounge Music.</strong> The music streaming web application for hotels, cafés, restaurants and retail. Legal, expertly curated, and designed to set the perfect atmosphere</li>
           <li><strong>Engage</strong> with us in other related ways, including any marketing or events</li>
         </ul>
@@ -160,7 +160,7 @@ export default function PrivacyPolicyPage() {
 
       <Section id="minors" number={8} title={sectionTitle(sections, "minors")}>
         <p>
-          Our Services are designed exclusively for commercial venues, corporate operators, and adult business proprietors. We do not knowingly solicit, collect, process, sell, or share personal data from individuals under eighteen (18) years of age. If we verify that personal data of an individual under 18 has been collected without parental consent, we will promptly terminate the account and purge all related records. Please report minor data concerns to <Email address="alvin@lobbyloungeinc.com" />.
+          Our Services are designed exclusively for commercial venues, corporate operators, and adult business proprietors. We do not knowingly solicit, collect, process, sell, or share personal data from individuals under eighteen (18) years of age. If we verify that personal data of an individual under 18 has been collected without parental consent, we will promptly terminate the account and purge all related records. Please report minor data concerns to <Email address="alvin@lobbyloungemusic.com" />.
         </p>
       </Section>
 
@@ -219,7 +219,7 @@ export default function PrivacyPolicyPage() {
         <Sub title="C. How to Exercise Your California Rights">
           <p>To submit a verifiable consumer request to know, access, correct, or delete personal information:</p>
           <ul>
-            <li><strong>By Email:</strong> Submit an electronic inquiry to <Email address="privacy@lobbyloungeinc.com" /> with &lsquo;CCPA Request&rsquo; in the subject.</li>
+            <li><strong>By Email:</strong> Submit an electronic inquiry to <Email address="privacy@lobbyloungemusic.com" /> with &lsquo;CCPA Request&rsquo; in the subject.</li>
             <li><strong>Online Privacy Form:</strong> Use the request button below to open a prefilled request with the details we need.</li>
             <li><strong>By Telephone:</strong> Contact our designated compliance team at <Phone number="+1 (919) 438-3093" />.</li>
           </ul>
@@ -245,13 +245,13 @@ export default function PrivacyPolicyPage() {
 
         <Sub title="F. Appeals and Regulatory Recourse">
           <p>
-            If we decline to take action on your consumer request, you may appeal our determination by emailing <Email address="privacy@lobbyloungeinc.com" /> within thirty (30) days of receiving our denial notice. We will evaluate the appeal and render a written determination within forty-five (45) calendar days. If your appeal is denied, you may file a formal complaint with the California Privacy Protection Agency (CPPA) at <A href="https://cppa.ca.gov/">https://cppa.ca.gov/</A> or the Office of the California Attorney General.
+            If we decline to take action on your consumer request, you may appeal our determination by emailing <Email address="privacy@lobbyloungemusic.com" /> within thirty (30) days of receiving our denial notice. We will evaluate the appeal and render a written determination within forty-five (45) calendar days. If your appeal is denied, you may file a formal complaint with the California Privacy Protection Agency (CPPA) at <A href="https://cppa.ca.gov/">https://cppa.ca.gov/</A> or the Office of the California Attorney General.
           </p>
         </Sub>
 
         <Sub title="G. California ‘Shine the Light’ Law">
           <p>
-            California Civil Code Section 1798.83 permits California residents who are customers of Lobby &amp; Lounge Music Inc. to request once per calendar year a list of categories of personal information (if any) we disclosed to third parties for direct marketing purposes, alongside third-party contact details. To submit a request, contact <A href={shineTheLightHref}>privacy@lobbyloungeinc.com</A> with the reference line &lsquo;Shine the Light Request.&rsquo;
+            California Civil Code Section 1798.83 permits California residents who are customers of Lobby &amp; Lounge Music Inc. to request once per calendar year a list of categories of personal information (if any) we disclosed to third parties for direct marketing purposes, alongside third-party contact details. To submit a request, contact <A href={shineTheLightHref}>privacy@lobbyloungemusic.com</A> with the reference line &lsquo;Shine the Light Request.&rsquo;
           </p>
         </Sub>
       </Section>
@@ -264,7 +264,7 @@ export default function PrivacyPolicyPage() {
 
       <Section id="requests" number={13} title={sectionTitle(sections, "requests")}>
         <p>
-          To exercise your rights to review, update, download, or delete personal data collected by Lobby &amp; Lounge Music Inc., please submit an electronic request through our <A href={ccpaRequestHref}>online privacy portal</A> or email <Email address="privacy@lobbyloungeinc.com" />. Your request must state your legal name, business account name, registered email address, the specific statutory right you wish to invoke, and whether you are a California resident requesting relief under CCPA/CPRA.
+          To exercise your rights to review, update, download, or delete personal data collected by Lobby &amp; Lounge Music Inc., please submit an electronic request through our <A href={ccpaRequestHref}>online privacy portal</A> or email <Email address="privacy@lobbyloungemusic.com" />. Your request must state your legal name, business account name, registered email address, the specific statutory right you wish to invoke, and whether you are a California resident requesting relief under CCPA/CPRA.
         </p>
       </Section>
 
@@ -275,10 +275,10 @@ export default function PrivacyPolicyPage() {
           rows={[
             { label: "Attention", value: "Data Protection Officer (DPO) / Legal Department" },
             { label: "Corporate Entity", value: "Lobby & Lounge Music Inc." },
-            { label: "DPO Direct Email", value: <Email address="alvin@lobbyloungeinc.com" /> },
-            { label: "Privacy Intake Email", value: <Email address="privacy@lobbyloungeinc.com" /> },
+            { label: "DPO Direct Email", value: <Email address="alvin@lobbyloungemusic.com" /> },
+            { label: "Privacy Intake Email", value: <Email address="privacy@lobbyloungemusic.com" /> },
             { label: "Direct Telephone", value: <Phone number="+1 (919) 438-3093" /> },
-            { label: "Website", value: <A href="https://lobby-lounge.vercel.app/">https://lobby-lounge.vercel.app/</A> },
+            { label: "Website", value: <A href="https://www.lobbyloungemusic.com/">https://www.lobbyloungemusic.com/</A> },
             { label: "Mailing Address", value: "Lobby & Lounge Music Inc., Attn: Data Protection Officer, 1000 Main Campus Drive, Suite 200, Raleigh, NC 27606" },
           ]}
         />
