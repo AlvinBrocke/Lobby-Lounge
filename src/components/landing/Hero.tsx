@@ -1,6 +1,6 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { HeroCanvas } from "@/components/landing/HeroCanvas";
 import { BusinessTypes } from "@/components/landing/BusinessTypes";
 import { LandingVideo } from "@/components/landing/LandingVideo";
 
@@ -8,19 +8,16 @@ const delay = (d: string) => ({ "--d": d }) as React.CSSProperties;
 
 export const Hero = () => (
   <section className="relative isolate overflow-x-clip pt-32 md:pt-40">
-    {/* Atmosphere: teal glow, thin rings and the brand soundwave behind the headline. */}
-    <div aria-hidden className="ll-rings pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px]" />
-    <div
-      aria-hidden
-      className="pointer-events-none absolute left-1/2 top-[-260px] -z-10 h-[1000px] w-[1200px] -translate-x-1/2 rounded-full opacity-60"
-      style={{ background: "radial-gradient(closest-side, rgba(44,181,176,.55), rgba(21,31,108,.35) 55%, transparent)" }}
-    />
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[150px] -z-10 flex justify-center opacity-30 mix-blend-screen md:top-[110px]">
-      <div data-ll-parallax className="w-[1400px] max-w-none shrink-0">
-        <Image src="/images/LL soundwave3.png" alt="" width={1400} height={607} sizes="1400px" priority className="h-auto w-full" />
-      </div>
+    {/* 3D teal/blue surface (WebGL). The gradient under it shows if WebGL is unavailable. */}
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[880px] md:h-[980px]">
+      <div
+        className="absolute inset-0"
+        style={{ background: "radial-gradient(ellipse 60% 55% at 50% 40%, rgba(44,181,176,.45), rgba(0,56,141,.35) 45%, transparent 75%)" }}
+      />
+      <HeroCanvas className="absolute inset-0 h-full w-full" />
     </div>
-    {/* Soft dark scrim keeps the copy legible over the wave. */}
+    <div aria-hidden className="ll-rings pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px] opacity-60" />
+    {/* Soft dark scrim keeps the copy legible over the 3D surface. */}
     <div
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px]"
