@@ -115,7 +115,13 @@ export function LandingMotion() {
     });
 
     // Trigger positions are measured before the web font swaps in; re-measure once it has.
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // Arriving from another page via /#section: the browser jumps before fonts and
+    // layout settle, so it lands short. Jump again once they have.
+    document.fonts?.ready.then(() => {
+      ScrollTrigger.refresh();
+      const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+      if (target) target.scrollIntoView();
+    });
 
     return () => mm.revert();
   }, []);

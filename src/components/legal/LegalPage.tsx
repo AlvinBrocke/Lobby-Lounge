@@ -70,7 +70,7 @@ export function LegalPage({
 
       <style>{`
         .ll-legal-toc-link:hover { color: var(--ll-on-ink-1) !important; }
-        .ll-legal-link { color: var(--ll-accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(78,205,196,.35); transition: text-decoration-color .2s; }
+        .ll-legal-link { color: var(--ll-accent); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(78,205,196,.35); transition: text-decoration-color .2s; }
         .ll-legal-link:hover { text-decoration-color: var(--ll-accent); }
         article p { margin: 0 0 16px; }
         article ul { margin: 0 0 18px; padding-left: 22px; }
@@ -202,11 +202,11 @@ export function ContactCard({ heading, rows }: { heading: string; rows: { label:
   return (
     <div style={{ marginTop: 8, padding: "22px 24px", border: "1px solid var(--ll-ink-line)", borderRadius: 16, background: "var(--ll-ink-2)" }}>
       <p style={{ margin: "0 0 14px", fontFamily: "var(--ll-font-display)", fontWeight: 700, fontSize: 14, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--ll-on-ink-1)" }}>{heading}</p>
-      <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: 18, rowGap: 8, fontSize: 14.5 }}>
+      <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", columnGap: 18, rowGap: 8, fontSize: 14.5 }}>
         {rows.map((r) => (
           <React.Fragment key={r.label}>
             <dt style={{ color: "var(--ll-on-ink-3)", fontWeight: 600 }}>{r.label}</dt>
-            <dd style={{ margin: 0, color: "var(--ll-on-ink-2)" }}>{r.value}</dd>
+            <dd style={{ margin: 0, color: "var(--ll-on-ink-2)", overflowWrap: "anywhere" }}>{r.value}</dd>
           </React.Fragment>
         ))}
       </dl>

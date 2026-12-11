@@ -189,6 +189,7 @@
 .ll-dark .ll-btn-ink { background: var(--ll-paper); color: #fff; }
 .ll-dark .ll-btn-ink:hover { background: #222; }
 .ll-btn-lg { height: 58px; padding: 0 32px; font-size: 16px; }
+@media (max-width: 639px) { .ll-btn-lg { height: 48px; padding: 0 22px; font-size: 15px; } }
 .ll-dark :is(.ll-btn, .ll-link):focus-visible { outline-color: #4ECDC4; }
 .ll-dark .ll-on-teal :is(.ll-btn, .ll-link):focus-visible { outline-color: #04201d; }
 
