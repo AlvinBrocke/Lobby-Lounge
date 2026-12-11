@@ -6,9 +6,10 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { label: "Licensing", href: "/#licensing" },
-  { label: "How it works", href: "/#how-it-works" },
+  // Same order as the sections on the page, so the scroll-spy dots advance left to right.
   { label: "Business types", href: "/#business-types" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Licensing", href: "/#licensing" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Blog", href: "/blog" },
   { label: "Help", href: "/help" },
