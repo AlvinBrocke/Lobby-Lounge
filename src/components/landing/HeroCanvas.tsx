@@ -17,40 +17,44 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
 
-// Warped sine ridges: large, smooth folds that catch light like fabric.
+// Warped sine ridges: large folds that catch light like fabric. The whole field
+// also drifts diagonally, so the motion is visible at a glance.
 float height(vec2 p) {
-  float t = uTime * 0.12;
-  vec2 q = p;
-  q += 0.65 * vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 0.8));
-  q += 0.35 * vec2(sin(q.y * 2.1 - t * 0.7), cos(q.x * 1.7 + t * 0.6));
-  return 0.5 + 0.5 * sin(q.x * 2.0 + q.y * 1.3);
+  float t = uTime * 0.35;
+  vec2 q = p + vec2(t * 0.18, -t * 0.1);
+  q += 0.75 * vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 0.8));
+  q += 0.4 * vec2(sin(q.y * 2.1 - t * 0.7), cos(q.x * 1.7 + t * 0.6));
+  float w = 0.5 + 0.5 * sin(q.x * 2.0 + q.y * 1.3);
+  return w * w * (3.0 - 2.0 * w); // smoothstep curve: broad crests, tighter creases
 }
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
-  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y * 1.1;
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y * 2.2;
 
   float h = height(p);
-  float e = 0.01;
+  float e = 0.004;
   float dx = (height(p + vec2(e, 0.0)) - height(p - vec2(e, 0.0))) / (2.0 * e);
   float dy = (height(p + vec2(0.0, e)) - height(p - vec2(0.0, e))) / (2.0 * e);
-  vec3 n = normalize(vec3(-dx * 0.28, -dy * 0.28, 1.0));
+  vec3 n = normalize(vec3(-dx * 0.85, -dy * 0.85, 1.0));
 
   vec3 l = normalize(vec3(-0.45, 0.6, 0.65));
   float diff = clamp(dot(n, l), 0.0, 1.0);
-  float spec = pow(max(dot(reflect(-l, n), vec3(0.0, 0.0, 1.0)), 0.0), 36.0);
+  float spec = pow(max(dot(reflect(-l, n), vec3(0.0, 0.0, 1.0)), 0.0), 48.0);
+  float rim = pow(1.0 - n.z, 2.0); // edge light along the steep sides of each fold
 
   vec3 deep = vec3(0.035, 0.06, 0.2);   // near #091033
   vec3 blue = vec3(0.0, 0.22, 0.55);    // #00388D
   vec3 teal = vec3(0.17, 0.71, 0.69);   // #2CB5B0
   vec3 col = mix(deep, blue, smoothstep(0.1, 0.5, h));
   col = mix(col, teal, smoothstep(0.55, 0.95, h));
-  col *= 0.4 + 0.6 * diff;
-  col += spec * 0.5 * vec3(0.65, 1.0, 0.95);
+  col *= 0.18 + 0.95 * diff;            // deep shadows in the creases
+  col += spec * 0.8 * vec3(0.65, 1.0, 0.95);
+  col += rim * 0.35 * teal;
 
   // Fade into the page background (#0D0D0D) towards the edges and the bottom.
   vec3 bg = vec3(0.051);
-  float v = smoothstep(0.95, 0.2, length((uv - vec2(0.5, 0.62)) * vec2(1.0, 1.3)));
+  float v = smoothstep(1.25, 0.25, length((uv - vec2(0.5, 0.62)) * vec2(1.0, 1.3)));
   col = mix(bg, col, v * smoothstep(0.0, 0.4, uv.y));
   gl_FragColor = vec4(col, 1.0);
 }`;
