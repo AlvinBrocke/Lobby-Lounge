@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -25,6 +26,8 @@ export const Navigation = () => {
   const [current, setCurrent] = useState<string | null>(null); // section in view
   const [pointed, setPointed] = useState<string | null>(null); // hovered or focused link
   const progress = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -57,6 +60,16 @@ export const Navigation = () => {
     return () => io.disconnect();
   }, []);
 
+  // The mobile menu is a modal <dialog>: the browser traps focus, closes it on Escape,
+  // makes the page behind inert and returns focus to the toggle. Close it if the
+  // window widens past the breakpoint, where the menu button disappears.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => mq.matches && menu.current?.close();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   const open = pointed ?? current;
 
   return (
@@ -68,7 +81,7 @@ export const Navigation = () => {
       <div className={cn("ll-container transition-[padding]", EASE, stuck ? "pt-4" : "pt-6")}>
         <div
           className={cn(
-            "pointer-events-auto mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-6 rounded-full border transition-all",
+            "pointer-events-auto mx-auto grid grid-cols-[1fr_auto] items-center gap-3 rounded-full border transition-all sm:gap-6 lg:grid-cols-[1fr_auto_1fr]",
             EASE,
             stuck
               ? "max-w-[660px] border-ll-line bg-[color-mix(in_srgb,var(--ll-paper)_55%,transparent)] py-2 pl-5 pr-2 backdrop-blur-[27px]"
@@ -122,7 +135,7 @@ export const Navigation = () => {
             })}
           </nav>
 
-          <div className="flex items-center gap-4 justify-self-end">
+          <div className="flex items-center gap-2 justify-self-end sm:gap-4">
             <Link
               href="/signin"
               className={cn(
@@ -132,12 +145,75 @@ export const Navigation = () => {
             >
               Log in
             </Link>
-            <Link href="/signup" className="ll-btn ll-btn-primary h-10 px-5">
+            <Link href="/signup" className="ll-btn ll-btn-primary h-10 px-4 sm:px-5">
+              <span className="ll-roll"><span>Start free trial</span></span>
+            </Link>
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls="ll-mobile-menu"
+              onClick={() => {
+                menu.current?.showModal();
+                setMenuOpen(true);
+              }}
+              className="ll-btn h-10 w-10 shrink-0 border border-ll-line p-0 text-ll-text lg:hidden"
+            >
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <dialog
+        ref={menu}
+        id="ll-mobile-menu"
+        aria-label="Menu"
+        data-lenis-prevent
+        onClose={() => setMenuOpen(false)}
+        className="ll-menu pointer-events-auto m-0 h-[100dvh] max-h-none w-full max-w-none bg-ll-paper p-0 text-ll-text"
+      >
+        <div className="ll-container flex min-h-full flex-col pb-8 pt-7">
+          <div className="flex items-center justify-between">
+            <Image src="/images/ll-logo-color.png" alt="" width={76} height={32} className="ll-on-light block h-8 w-auto" />
+            <Image src="/images/ll-logo-white.png" alt="" width={76} height={32} className="ll-on-dark h-8 w-auto" />
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => menu.current?.close()}
+              className="ll-btn h-10 w-10 border border-ll-line p-0 text-ll-text"
+            >
+              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+
+          <nav aria-label="Mobile" className="mt-14 flex flex-col">
+            {links.map(({ label, href }, i) => (
+              <a
+                key={href}
+                href={href}
+                onClick={() => menu.current?.close()}
+                aria-current={current === href ? "location" : undefined}
+                className="ll-link ll-menu-item flex items-center justify-between border-b border-ll-line py-4 text-[32px] font-normal leading-tight tracking-[-0.04em] text-ll-text-2 hover:text-ll-text aria-[current]:text-ll-text"
+                style={{ "--d": `${0.06 + i * 0.05}s` } as React.CSSProperties}
+              >
+                {label}
+                {current === href && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ll-teal-ink" />}
+              </a>
+            ))}
+          </nav>
+
+          <div className="ll-menu-item mt-auto grid gap-3 pt-10" style={{ "--d": "0.4s" } as React.CSSProperties}>
+            <Link href="/signin" className="ll-btn ll-btn-secondary ll-btn-lg w-full">
+              <span className="ll-roll"><span>Log in</span></span>
+            </Link>
+            <Link href="/signup" className="ll-btn ll-btn-primary ll-btn-lg w-full">
               <span className="ll-roll"><span>Start free trial</span></span>
             </Link>
           </div>
         </div>
-      </div>
+      </dialog>
     </header>
   );
 };

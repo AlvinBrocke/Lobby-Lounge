@@ -214,6 +214,14 @@ html:has(.ll-dark) { color-scheme: dark; background: #0D0D0D; }
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
+/* Mobile menu: lock the page behind while it's open. */
+html:has(.ll-menu[open]) { overflow: hidden; }
+.ll-menu::backdrop { background: transparent; }
+@keyframes ll-menu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes ll-nav-in {
   from { opacity: 0; transform: translateY(-16px); }
   to { opacity: 1; transform: none; }
@@ -223,6 +231,8 @@ html:has(.ll-dark) { color-scheme: dark; background: #0D0D0D; }
   html:not(.lenis) { scroll-behavior: smooth; }
   .ll-rise { animation: ll-rise .9s var(--ll-ease) both; animation-delay: var(--d, 0s); }
   .ll-nav-in { animation: ll-nav-in .8s var(--ll-ease) .15s both; }
+  .ll-menu[open] { animation: ll-menu-in .3s ease-out; }
+  .ll-menu[open] .ll-menu-item { animation: ll-rise .7s var(--ll-ease) both; animation-delay: var(--d, 0s); }
 
   /* Buttons: lift on hover, press on click, label rolls up and a copy rolls in
      (the copy is a text-shadow one line below, so the markup holds the label once). */
