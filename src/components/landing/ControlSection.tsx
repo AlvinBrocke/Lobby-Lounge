@@ -1,58 +1,57 @@
 import React from "react";
-import Link from "next/link";
 import { LandingVideo } from "@/components/landing/LandingVideo";
-import { ArrowRight, CalendarClock, ListMusic, ListPlus, MonitorSmartphone } from "lucide-react";
+import { CalendarClock, ListMusic, ListPlus, MonitorSmartphone } from "lucide-react";
 
-const rows = [
+const steps = [
   {
     title: "Playlists for every daypart",
-    desc: "Lounge & Chill, Dinner Jazz, Morning Boost, Late Night Vibes — pick a playlist that fits the hour and press play.",
+    desc: "Lounge & Chill, Dinner Jazz, Morning Boost, Late Night Vibes. Pick one that fits the hour and press play.",
     icon: ListMusic,
   },
   {
     title: "Weekly scheduling",
-    desc: "Assign a playlist to any hour of any day. Breakfast calm, lunch energy, evening wind-down — set once, runs every week.",
+    desc: "Assign a playlist to any hour of any day. Set it once and it runs every week.",
     icon: CalendarClock,
   },
   {
     title: "Your own playlists",
-    desc: "Build playlists from the licensed catalogue for the moments that matter — a signature brunch mix, a Friday-night set.",
+    desc: "Build sets from the licensed catalogue for the moments that matter: a signature brunch mix, a Friday-night set.",
     icon: ListPlus,
   },
   {
     title: "Web app, any device",
-    desc: "Nothing to install. Open the dashboard on the laptop behind the bar or the tablet at reception — it just works.",
+    desc: "Nothing to install. Open it on the laptop behind the bar or the tablet at reception.",
     icon: MonitorSmartphone,
   },
 ];
 
+// Sticky walkthrough video on one side; each step brightens as it reaches the middle of the screen.
 export const ControlSection = () => (
-  <section id="how-it-works" className="scroll-mt-20 bg-ll-paper-2 py-24 md:py-32">
-    <div className="ll-container grid gap-12 md:grid-cols-[1fr_1.1fr] md:gap-20">
-      <div data-ll-reveal>
-        <p className="ll-eyebrow">How it works</p>
-        <h2 className="ll-h2 mt-3">One dashboard, your whole space</h2>
-        <p className="ll-lead mt-4">
-          Pick a curated playlist, build your own, or schedule the whole week — all from one place, on any device with a browser.
-        </p>
-        <LandingVideo src="/videos/landing/dashboard-playlists.mp4" poster="/videos/landing/dashboard-playlists.jpg" label="Walkthrough of the Lobby & Lounge dashboard: daytime sets, evening playlists, genres and the weekly schedule" className="mt-8" />
-        <Link href="/signup" className="ll-link mt-6 inline-flex items-center gap-1.5 rounded-sm text-base font-medium text-ll-teal-ink underline-offset-4 hover:underline">
-          Start free trial <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
-      </div>
+  <section id="how-it-works" className="scroll-mt-20 py-24 md:py-36">
+    <div className="ll-container max-w-[1320px]">
+      <h2 data-ll-reveal className="ll-h2 max-w-3xl">
+        One dashboard, <span className="text-ll-text-2">your whole space</span>
+      </h2>
 
-      <div data-ll-reveal data-ll-delay="1">
-        <ul className="border-b border-ll-line">
-          {rows.map(({ title, desc, icon: Icon }) => (
-            <li key={title} className="flex gap-4 border-t border-ll-line py-5">
-              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-ll-teal-ink" strokeWidth={1.75} aria-hidden />
-              <div>
-                <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-                <p className="mt-1 text-base leading-relaxed text-ll-text-2">{desc}</p>
-              </div>
+      <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-[1.15fr_1fr] md:gap-16">
+        <div className="md:sticky md:top-28 md:self-start">
+          <LandingVideo
+            src="/videos/landing/dashboard-playlists.mp4"
+            poster="/videos/landing/dashboard-playlists.jpg"
+            label="Walkthrough of the Lobby & Lounge dashboard: daytime sets, evening playlists, genres and the weekly schedule"
+            className="ring-1 ring-ll-line"
+          />
+        </div>
+
+        <ol className="grid gap-4 md:gap-6 md:pb-[12vh]">
+          {steps.map(({ title, desc, icon: Icon }) => (
+            <li key={title} data-ll-step className="ll-glass rounded-2xl p-6 md:p-8">
+              <Icon className="h-6 w-6 text-ll-teal-ink" strokeWidth={1.75} aria-hidden />
+              <h3 className="mt-5 text-2xl font-semibold tracking-tight">{title}</h3>
+              <p className="mt-2 text-base leading-relaxed text-ll-text-2">{desc}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </div>
   </section>

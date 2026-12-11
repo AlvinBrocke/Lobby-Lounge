@@ -44,7 +44,8 @@ export const Footer = () => (
       <div className="grid gap-10 border-b border-ll-line pb-12 sm:grid-cols-2 md:grid-cols-[1.6fr_repeat(3,1fr)]">
         <div>
           <Link href="/" className="ll-link inline-block rounded-md">
-            <Image src="/images/ll-logo-color.png" alt="Lobby & Lounge" width={71} height={30} className="h-[30px] w-auto" />
+            <Image src="/images/ll-logo-color.png" alt="Lobby & Lounge" width={71} height={30} className="ll-on-light h-[30px] w-auto" />
+            <Image src="/images/ll-logo-white.png" alt="Lobby & Lounge" width={71} height={30} className="ll-on-dark h-[30px] w-auto" />
           </Link>
           <p className="mt-4 max-w-[280px] text-sm leading-relaxed text-ll-text-2">
             Fully licensed, expertly curated background music for hospitality. Set the perfect atmosphere across every space.
