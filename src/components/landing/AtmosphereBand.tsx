@@ -1,8 +1,8 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { HeroCanvas } from "./HeroCanvas";
 
-// Full-bleed band with a centred headline and a wide pill, over the glowing brand soundwave.
+// Full-bleed band with a centred headline and a wide pill, over the same moving 3D surface as the hero.
 export const AtmosphereBand = () => (
   <section className="relative isolate overflow-hidden py-32 md:py-48">
     <div
@@ -10,9 +10,7 @@ export const AtmosphereBand = () => (
       className="absolute inset-0 -z-20"
       style={{ background: "radial-gradient(ellipse 70% 80% at 50% 100%, #13706c 0%, #0f2a4a 45%, #0D0D0D 80%)" }}
     />
-    <div aria-hidden className="absolute inset-x-0 bottom-[-8%] -z-10 flex justify-center opacity-70 mix-blend-screen">
-      <Image src="/images/LL soundwave3.png" alt="" width={1800} height={780} sizes="1800px" className="h-auto w-[1800px] max-w-none" />
-    </div>
+    <HeroCanvas className="absolute inset-0 -z-10 h-full w-full" />
     <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[var(--ll-paper)] to-transparent" />
 
     <div className="ll-container text-center" data-ll-reveal>
