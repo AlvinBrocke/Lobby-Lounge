@@ -13,4 +13,7 @@ crons.weekly(
   { limit: 50 },
 );
 
+// Four hours after the sync: look up ISRCs, then UPCs, for tracks not checked yet (cheap when none are).
+crons.weekly("backfill track codes", { dayOfWeek: "monday", hourUTC: 8, minuteUTC: 0 }, internal.codeLookup.backfillIsrcs, {});
+
 export default crons;

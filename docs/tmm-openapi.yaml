@@ -262,9 +262,10 @@ paths:
       operationId: GetTrackIdByISRCAndAlbumName
       summary: Best-effort track match for an ISRC; 404 means fall back to Search.
       description: >-
-        Also serves GetTrackIdByISRC (omit album_name). The catalogue has no codes, so the ISRC is
-        resolved through MusicBrainz and matched on title, artist and duration (±3 s). album_name only
-        breaks ties. A matching Jamendo track not yet in the catalogue is added and returned.
+        Also serves GetTrackIdByISRC (omit album_name). Checks the ISRCs stored on our catalogue
+        first; otherwise the ISRC is resolved through MusicBrainz and matched on title, artist and
+        duration (±3 s). album_name only breaks ties. A matching Jamendo track not yet in the
+        catalogue is added and returned.
       tags: [Catalogue]
       parameters:
         - { name: isrc, in: query, required: true, schema: { type: string, example: USRC17607839 } }
@@ -283,7 +284,7 @@ paths:
     get:
       operationId: GetAlbumIdByUPC
       summary: Best-effort album match for a UPC/EAN barcode; 404 means no verified match.
-      description: Resolved through MusicBrainz and matched on album title and artist.
+      description: Checks the UPCs stored on our catalogue first; otherwise resolved through MusicBrainz and matched on album title and artist.
       tags: [Catalogue]
       parameters:
         - { name: upc, in: query, required: true, schema: { type: string, example: "886443927087" } }
@@ -336,12 +337,13 @@ components:
         trackCount: { type: integer }
     TrackResult:
       type: object
-      required: [id, name, artists, duration]
+      required: [id, name, artists, duration, isrc]
       properties:
         id: { type: string }
         name: { type: string, example: Morning Light }
         artists: { type: array, items: { type: string }, example: [Nina Lune] }
         duration: { type: number, nullable: true, description: Seconds, example: 214 }
+        isrc: { type: string, nullable: true, description: "ISRC, when we know it", example: USRC17607839 }
     ArtistResult:
       type: object
       required: [id, name]
@@ -350,12 +352,13 @@ components:
         name: { type: string, example: Nina Lune }
     AlbumResult:
       type: object
-      required: [id, name, artists, trackCount]
+      required: [id, name, artists, trackCount, upc]
       properties:
         id: { type: string, example: TmluYSBMdW5lAEJsdWUgSG91cg }
         name: { type: string, example: Blue Hour }
         artists: { type: array, items: { type: string } }
         trackCount: { type: integer, example: 9 }
+        upc: { type: string, nullable: true, description: "UPC/EAN barcode, when we know it", example: "886443927087" }
     Error:
       type: object
       required: [error]

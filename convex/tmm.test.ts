@@ -1,6 +1,6 @@
 import { convexTest } from "convex-test";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
 import { encodeKey } from "./tmm";
@@ -134,10 +134,10 @@ describe("lookup", () => {
     const a = await track("Morning Light");
 
     const tracks = (await call("GET", "/search?q=morning&type=track")).body.results;
-    expect(tracks).toEqual([{ id: a, name: "Morning Light", artists: ["Nina Lune"], duration: 200 }]);
+    expect(tracks).toEqual([{ id: a, name: "Morning Light", artists: ["Nina Lune"], duration: 200, isrc: null }]);
     expect((await call("GET", "/search?q=nina&type=artist")).body.results).toEqual([{ id: encodeKey("Nina Lune"), name: "Nina Lune" }]);
     expect((await call("GET", "/search?q=blue&type=album")).body.results).toEqual([
-      { id: encodeKey("Nina Lune\u0000Blue Hour"), name: "Blue Hour", artists: ["Nina Lune"], trackCount: 1 },
+      { id: encodeKey("Nina Lune\u0000Blue Hour"), name: "Blue Hour", artists: ["Nina Lune"], trackCount: 1, upc: null },
     ]);
     expect((await call("GET", "/search?q=x&type=genre")).status).toBe(400);
   });
@@ -185,7 +185,7 @@ describe("ISRC and UPC", () => {
     const id = await track("Morning Light");
     const f = stubUpstream(() => recording("Morning Light", "Nina Lune"));
     const res = await call("GET", "/tracks/by-isrc?isrc=US-RC1-76-07839");
-    expect(res.body).toEqual({ id, name: "Morning Light", artists: ["Nina Lune"], duration: 200 });
+    expect(res.body).toEqual({ id, name: "Morning Light", artists: ["Nina Lune"], duration: 200, isrc: "USRC17607839" });
     expect(jamendoCalls(f)).toBe(0);
   });
 
@@ -235,7 +235,39 @@ describe("ISRC and UPC", () => {
       [jamendoTrack("Velvet Road", "Kai Moreno", 241), jamendoTrack("Neon Rain", "Kai Moreno", 198), jamendoTrack("Other", "Kai Moreno", 100, "Elsewhere")],
     );
     const res = await call("GET", "/albums/by-upc?upc=886443927087");
-    expect(res.body).toEqual({ id: encodeKey("Kai Moreno\u0000Night Drive"), name: "Night Drive", artists: ["Kai Moreno"], trackCount: 2 });
+    expect(res.body).toEqual({
+      id: encodeKey("Kai Moreno\u0000Night Drive"),
+      name: "Night Drive",
+      artists: ["Kai Moreno"],
+      trackCount: 2,
+      upc: "886443927087",
+    });
+  });
+
+  it("answers from codes stored on the catalogue without calling MusicBrainz", async () => {
+    const { t, call } = await setup();
+    const f = stubUpstream(() => json({}, 500));
+    const id = await t.run((ctx) =>
+      ctx.db.insert("tracks", { name: "Morning Light", artist: "Nina Lune", album: "Blue Hour", isrc: "USRC17607839", upc: "886443927087" }),
+    );
+    expect((await call("GET", "/tracks/by-isrc?isrc=USRC17607839")).body.id).toBe(id);
+    expect((await call("GET", "/albums/by-upc?upc=886443927087")).body).toMatchObject({ name: "Blue Hour", upc: "886443927087" });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("purges one source's codes and their cache rows", async () => {
+    const { t } = await setup();
+    const now = Date.now();
+    const [mb, dz] = await t.run(async (ctx) => [
+      await ctx.db.insert("tracks", { name: "A", isrc: "USRC17607839", isrcSource: "musicbrainz", isrcCheckedAt: now }),
+      await ctx.db.insert("tracks", { name: "B", isrc: "GBCEE0700025", isrcSource: "deezer", isrcCheckedAt: now, upc: "886443927087", upcSource: "deezer", upcCheckedAt: now }),
+    ]);
+    await t.run((ctx) => ctx.db.insert("codeLookups", { code: "isrc:GBCEE0700025", trackId: dz, checkedAt: now }));
+    expect(await t.mutation(internal.codeLookup.purgeCodes, { source: "deezer" })).toBe(1);
+    const [a, b] = await t.run(async (ctx) => [await ctx.db.get(mb), await ctx.db.get(dz)]);
+    expect(a!.isrc).toBe("USRC17607839");
+    expect([b!.isrc, b!.isrcCheckedAt, b!.upc, b!.upcCheckedAt]).toEqual([undefined, undefined, undefined, undefined]);
+    expect(await t.run((ctx) => ctx.db.query("codeLookups").collect())).toHaveLength(0);
   });
 });
 

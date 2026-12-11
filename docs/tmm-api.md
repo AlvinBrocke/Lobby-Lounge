@@ -264,18 +264,18 @@ Full-text, relevance-ordered and case-insensitive. Returns up to 20 results; the
 
 ```json
 // type=track
-{ "results": [ { "id": "j9a…01", "name": "Morning Light", "artists": ["Nina Lune"], "duration": 214 } ] }
+{ "results": [ { "id": "j9a…01", "name": "Morning Light", "artists": ["Nina Lune"], "duration": 214, "isrc": "USRC17607839" } ] }
 // type=artist
 { "results": [ { "id": "TmluYSBMdW5l", "name": "Nina Lune" } ] }
 // type=album
-{ "results": [ { "id": "TmluYSBMdW5lAEJsdWUgSG91cg", "name": "Blue Hour", "artists": ["Nina Lune"], "trackCount": 9 } ] }
+{ "results": [ { "id": "TmluYSBMdW5lAEJsdWUgSG91cg", "name": "Blue Hour", "artists": ["Nina Lune"], "trackCount": 9, "upc": "886443927087" } ] }
 ```
 
 | Spec field | Our field |
 |---|---|
-| Track_id / Track_name / List of artists names / Track_duration | `id` / `name` / `artists` / `duration` (seconds, or `null` if unknown) |
+| Track_id / Track_name / List of artists names / Track_duration / ISRC | `id` / `name` / `artists` / `duration` (seconds, or `null` if unknown) / `isrc` (`null` if unknown) |
 | Artist id / Artist name | `id` / `name` |
-| Album id / Album name / List of artists names / Number of tracks | `id` / `name` / `artists` / `trackCount` |
+| Album id / Album name / List of artists names / Number of tracks / UPC | `id` / `name` / `artists` / `trackCount` / `upc` (`null` if unknown) |
 
 Errors: `400 invalid_request` (empty `q`, or an unknown `type`).
 
@@ -311,10 +311,11 @@ Full schemas are in `tmm-openapi.yaml` under `components.schemas`.
 | `name` | string | Track title |
 | `artists` | string[] | One name, or empty if unknown |
 | `duration` | number \| null | Seconds |
+| `isrc` | string \| null | ISRC, when we know it |
 
 **ArtistResult**, from `search?type=artist`: `id` (string, opaque) and `name` (string).
 
-**AlbumResult**, from `search?type=album`: `id` (string, opaque), `name` (string), `artists` (string[]) and `trackCount` (integer, distinct songs).
+**AlbumResult**, from `search?type=album`: `id` (string, opaque), `name` (string), `artists` (string[]), `trackCount` (integer, distinct songs) and `upc` (string or `null`, the album's UPC/EAN when we know it).
 
 **Error**: `{ "error": { "code": string, "message": string } }`. The codes are listed in §4.
 
@@ -452,7 +453,7 @@ def import_playlist(name, source_tracks):
 ## 9. Catalogue notes for matching
 
 - Lobby Lounge plays a licensed, royalty-free catalogue (sourced from Jamendo), not the major-label catalogue. Most tracks from consumer services won't have a match, so expect high "not found" rates and say so in the import report.
-- The catalogue carries **no ISRC or UPC codes** of its own. `by-isrc` and `by-upc` look the code up on MusicBrainz, then match on title and artist (and duration within ±3 s for tracks). A matching Jamendo track that isn't in the catalogue yet is added. They never return a "closest" guess: when they 404, match by `search?type=track` on the track title and compare artist and duration.
+- Some catalogue tracks carry an ISRC and some albums a UPC (returned as `isrc` / `upc`, `null` when unknown); most Jamendo music has none. `by-isrc` and `by-upc` check those first. Otherwise they look the code up on MusicBrainz, then match on title and artist (and duration within ±3 s for tracks). A matching Jamendo track that isn't in the catalogue yet is added. They never return a "closest" guess: when they 404, match by `search?type=track` on the track title and compare artist and duration.
 - Lookups are cached on our side, so repeating one is cheap. A miss caused by MusicBrainz being busy isn't cached; retrying later can succeed.
 - The same song can appear under more than one track id, because it can be listed in several curated playlists. Any of them is a valid match.
 - No endpoint returns audio or stream URLs.

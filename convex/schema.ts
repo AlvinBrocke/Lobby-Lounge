@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { soundSettings } from "./lib/sound";
+import { codeSource } from "./lib/codeLookup";
 
 export default defineSchema({
   userProfiles: defineTable({
@@ -50,12 +51,26 @@ export default defineSchema({
     energy: v.optional(v.string()), // 'low' | 'mid' | 'high'
     audioUrl: v.optional(v.string()),
     coverImage: v.optional(v.string()),
+    // Codes from MusicBrainz (or Deezer, when DEEZER_LOOKUPS=on) via `codeLookup:backfillIsrcs`
+    // → `backfillUpcs`. `*CheckedAt` is set even when nothing was found, so the backfill only
+    // visits rows where it's unset. `*Source` lets `codeLookup:purgeCodes` drop one source's codes.
+    // `upc` is per album: every track with the same artist + album shares it.
+    isrc: v.optional(v.string()),
+    isrcCheckedAt: v.optional(v.number()),
+    isrcSource: v.optional(codeSource),
+    upc: v.optional(v.string()),
+    upcCheckedAt: v.optional(v.number()),
+    upcSource: v.optional(codeSource),
   })
     .searchIndex("search_name", { searchField: "name" })
     // Partner API artist/album search (convex/tmm.ts).
     .searchIndex("search_artist", { searchField: "artist" })
     .searchIndex("search_album", { searchField: "album" })
-    .index("by_artist", ["artist"]),
+    .index("by_artist", ["artist"])
+    .index("by_isrc", ["isrc"])
+    .index("by_isrc_checked", ["isrcCheckedAt"])
+    .index("by_upc", ["upc"])
+    .index("by_upc_checked", ["upcCheckedAt"]),
 
   // Partner API ISRC/UPC lookups resolved via MusicBrainz → Jamendo (convex/codeLookup.ts).
   // Neither `trackId` nor `album` set = a cached miss, retried after MISS_TTL_MS.

@@ -51,8 +51,8 @@ export const helpCategories: HelpCategory[] = [
               [
                 "Log in to your Lobby & Lounge account via ",
                 {
-                  text: "https://lobby-lounge.vercel.app",
-                  href: "https://lobby-lounge.vercel.app"
+                  text: "https://www.lobbyloungemusic.com",
+                  href: "https://www.lobbyloungemusic.com"
                 },
                 ""
               ],

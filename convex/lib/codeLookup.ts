@@ -1,4 +1,9 @@
 /** Pure helpers for matching ISRC/UPC metadata to catalogue tracks (convex/codeLookup.ts). */
+import { v, type Infer } from "convex/values";
+
+/** Where a stored code came from (`tracks.isrcSource` / `upcSource`). */
+export const codeSource = v.union(v.literal("musicbrainz"), v.literal("deezer"));
+export type CodeSource = Infer<typeof codeSource>;
 
 /** 12-character ISRC (hyphens/spaces allowed on input), or null if malformed. */
 export function cleanIsrc(raw: string): string | null {
@@ -62,4 +67,41 @@ export function isAlbumMatch(c: { album?: string; artist?: string }, t: AlbumTar
 /** MusicBrainz artist-credit → display string ("Daryl Hall & John Oates"). */
 export function creditName(credit: { name: string; joinphrase?: string }[] | undefined): string {
   return (credit ?? []).map((c) => c.name + (c.joinphrase ?? "")).join("").trim();
+}
+
+/** A recording from MusicBrainz or Deezer, reduced to what `pickIsrc` compares. */
+export interface IsrcCandidate extends TrackTarget {
+  isrcs: string[];
+}
+
+/**
+ * The ISRC for one of our tracks: the single code shared by every candidate that matches it,
+ * or null when none match or they disagree. Stricter than the partner lookup: a candidate
+ * without a duration can't vouch for a code.
+ */
+export function pickIsrc(track: { name: string; artist?: string; duration?: number | null }, candidates: IsrcCandidate[]): string | null {
+  const codes = new Set<string>();
+  for (const c of candidates) {
+    if (c.durationSec == null || !isTrackMatch(track, c)) continue;
+    for (const raw of c.isrcs) {
+      const code = cleanIsrc(raw);
+      if (code) codes.add(code);
+    }
+  }
+  return codes.size === 1 ? [...codes][0] : null;
+}
+
+/** A release from MusicBrainz or Deezer, reduced to what `pickUpc` compares. */
+export interface UpcCandidate extends AlbumTarget {
+  upc: string | null;
+}
+
+/** The single barcode shared by every candidate that matches the album, or null (no match, or they disagree). */
+export function pickUpc(target: AlbumTarget, candidates: UpcCandidate[]): string | null {
+  const codes = new Set<string>();
+  for (const c of candidates) {
+    const code = c.upc && isAlbumMatch({ album: c.album, artist: c.artist }, target) ? cleanUpc(c.upc) : null;
+    if (code) codes.add(code);
+  }
+  return codes.size === 1 ? [...codes][0] : null;
 }
