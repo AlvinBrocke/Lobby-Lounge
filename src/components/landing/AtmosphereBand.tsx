@@ -16,7 +16,7 @@ export const AtmosphereBand = () => (
     <div className="ll-container text-center" data-ll-reveal>
       <h2 className="ll-h2 mx-auto max-w-3xl">Set the perfect atmosphere in minutes</h2>
       <Link href="/signup" className="ll-btn ll-btn-ink ll-btn-lg mt-12 w-full max-w-[340px]">
-        Start free trial
+        <span className="ll-roll"><span>Start free trial</span></span>
       </Link>
     </div>
   </section>

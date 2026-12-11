@@ -56,7 +56,7 @@ export const PricingSection = () => (
       </ul>
 
       <Link href="/signup" className="ll-btn ll-btn-primary mt-10 w-full">
-        Start free trial
+        <span className="ll-roll"><span>Start free trial</span></span>
       </Link>
       <p className="mt-5 text-center text-sm text-ll-text-2">
         Prices in USD. Music pauses at the end of your free month until a payment method is added.

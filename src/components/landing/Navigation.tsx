@@ -59,7 +59,7 @@ export const Navigation = () => {
   const open = pointed ?? current;
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+    <header className="ll-nav-in pointer-events-none fixed inset-x-0 top-0 z-50">
       <div aria-hidden className="h-1.5 w-full">
         <div ref={progress} className="h-full w-full origin-left scale-x-0 bg-ll-teal-ink transition-transform duration-200" />
       </div>
@@ -74,7 +74,7 @@ export const Navigation = () => {
               : "max-w-full border-transparent bg-transparent py-1.5 pl-0 pr-0"
           )}
         >
-          <Link href="/" className="ll-link justify-self-start rounded-md">
+          <Link href="/" className="ll-link ll-logo justify-self-start rounded-md">
             {/* Both logos ship; CSS shows the one that suits the page theme (.ll-dark). */}
             <Image src="/images/ll-logo-color.png" alt="Lobby & Lounge" width={76} height={32} className="ll-on-light block h-8 w-auto" priority />
             <Image src="/images/ll-logo-white.png" alt="Lobby & Lounge" width={76} height={32} className="ll-on-dark h-8 w-auto" priority />
@@ -92,9 +92,9 @@ export const Navigation = () => {
                   onFocus={() => setPointed(href)}
                   onBlur={() => setPointed(null)}
                   className={cn(
-                    "ll-link relative flex h-9 items-center justify-center rounded-full text-[15px] font-medium transition-all",
+                    "ll-link group relative flex h-9 items-center justify-center rounded-full text-[15px] font-medium transition-all",
                     EASE,
-                    stuck ? "px-2" : "px-3",
+                    stuck ? "min-w-[21px] px-2" : "px-3",
                     open === href ? "text-ll-text" : "text-ll-text-2 hover:text-ll-text"
                   )}
                 >
@@ -111,9 +111,9 @@ export const Navigation = () => {
                   <span
                     aria-hidden
                     className={cn(
-                      "h-[5px] w-[5px] shrink-0 rounded-full bg-ll-text transition-all",
+                      "absolute h-[5px] w-[5px] rounded-full bg-ll-text transition-all group-hover:scale-150",
                       EASE,
-                      collapsed ? "scale-100 opacity-100" : "absolute scale-50 opacity-0"
+                      collapsed ? "scale-100 opacity-100" : "scale-50 opacity-0"
                     )}
                   />
                 </a>
@@ -132,7 +132,7 @@ export const Navigation = () => {
               Log in
             </Link>
             <Link href="/signup" className="ll-btn ll-btn-primary h-10 px-5">
-              Start free trial
+              <span className="ll-roll"><span>Start free trial</span></span>
             </Link>
           </div>
         </div>

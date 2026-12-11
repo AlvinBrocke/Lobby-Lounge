@@ -36,10 +36,10 @@ export const Hero = () => (
 
       <div className="ll-rise mt-10 flex flex-wrap items-center justify-center gap-3" style={delay(".22s")}>
         <Link href="/signup" className="ll-btn ll-btn-primary ll-btn-lg">
-          Start free trial
+          <span className="ll-roll"><span>Start free trial</span></span>
         </Link>
         <a href="#how-it-works" className="ll-btn ll-btn-secondary ll-btn-lg">
-          See how it works
+          <span className="ll-roll"><span>See how it works</span></span>
         </a>
       </div>
 

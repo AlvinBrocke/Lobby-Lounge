@@ -56,7 +56,7 @@ export const ControlSection = () => (
       <StepCard step={steps[3]} n={4} />
       <div data-ll-reveal className="flex items-center md:pl-16">
         <Link href="/signup" className="ll-btn ll-btn-secondary">
-          Start free trial
+          <span className="ll-roll"><span>Start free trial</span></span>
         </Link>
       </div>
     </div>

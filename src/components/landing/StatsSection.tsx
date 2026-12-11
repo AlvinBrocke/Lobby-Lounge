@@ -13,7 +13,7 @@ export const StatsSection = () => (
       <div className="grid gap-4 md:grid-cols-2">
         {stats.map((s) => (
           <article key={s.value} data-ll-reveal className="ll-card p-8 md:p-12">
-            <p className="text-[96px] font-light leading-none tracking-[-0.06em] tabular-nums text-ll-teal-ink md:text-[150px]">
+            <p data-ll-count className="text-[96px] font-light leading-none tracking-[-0.06em] tabular-nums text-ll-teal-ink md:text-[150px]">
               {s.value}
             </p>
             <p className="mt-8 max-w-md text-xl leading-snug tracking-tight md:text-2xl">{s.text}</p>

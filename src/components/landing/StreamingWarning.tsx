@@ -69,7 +69,7 @@ export const StreamingWarning = () => (
           <span className="text-ll-teal-ink">sound recording, publishing and performing rights</span> of musicians.
         </p>
         <Link href="/signup" className="ll-btn ll-btn-primary shrink-0">
-          Start free trial <ArrowRight className="h-4 w-4" aria-hidden />
+          <span className="ll-roll"><span>Start free trial</span></span> <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
     </div>

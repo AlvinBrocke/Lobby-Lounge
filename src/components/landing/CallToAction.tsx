@@ -18,10 +18,10 @@ export const CallToAction = () => (
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
         <Link href="/signup" className="ll-btn ll-btn-primary ll-btn-lg">
-          Start free trial
+          <span className="ll-roll"><span>Start free trial</span></span>
         </Link>
         <a href="#pricing" className="ll-btn ll-btn-secondary ll-btn-lg">
-          View pricing
+          <span className="ll-roll"><span>View pricing</span></span>
         </a>
       </div>
     </div>
