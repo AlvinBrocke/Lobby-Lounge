@@ -6,9 +6,9 @@ const footerCols = [
   {
     title: "Product",
     links: [
-      { label: "Licensing", href: "/#licensing" },
-      { label: "How it works", href: "/#how-it-works" },
       { label: "Business types", href: "/#business-types" },
+      { label: "How it works", href: "/#how-it-works" },
+      { label: "Licensing", href: "/#licensing" },
       { label: "Pricing", href: "/#pricing" },
     ],
   },
