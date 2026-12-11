@@ -67,7 +67,7 @@ This requires one manual Clerk Dashboard setting on **every** instance (dev and 
 
 `/signup` sends `firstName` / `lastName` to `signUp.create`, so on **every** instance also enable Configure → User & authentication → **First and last name** (optional is fine). Without it Clerk rejects the sign-up form.
 
-**Sign-up / onboarding flow** (Figma "Screen-FLOW_Onboarding", light theme via the `.ll-auth` token scope in `globals.css`, set by `AuthShell`): `/signup` entry → account form → 6-digit code → verified → `/signup/onboarding` steps Business (name + type) → Audience (gender, age groups, lifestyle) → Genres (max 5) → Playback (tempo, volume) → "Your Lobby" screen, which runs `completeOnboarding` and only says "all set" once it returns. Option lists live in `src/lib/preferences.ts`; genre ids must keep prefix-matching Jamendo tags (`suggestedPlaylists`).
+**Sign-up / onboarding flow** (steps from Figma "Screen-FLOW_Onboarding"; styled to match the dark landing page via `.ll-auth` + `.ll-dark` on `AuthShell`, whose left panel reuses the landing `HeroCanvas`): `/signup` entry → account form → 6-digit code → verified → `/signup/onboarding` steps Business (name + type) → Audience (gender, age groups, lifestyle) → Genres (max 5) → Playback (tempo, volume) → "Your Lobby" screen, which runs `completeOnboarding` and only says "all set" once it returns. Option lists live in `src/lib/preferences.ts`; genre ids must keep prefix-matching Jamendo tags (`suggestedPlaylists`).
 
 ## Venue staff (Clerk Organizations)
 
