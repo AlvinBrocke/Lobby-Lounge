@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -14,39 +14,63 @@ const links = [
   { label: "Help", href: "/help" },
 ];
 
-// Transparent full-width bar at the top; once scrolled it condenses into a frosted
-// floating pill, hides while scrolling down and returns on any scroll up.
+const EASE = "duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
+
+// Transparent full-width bar at the top. Once scrolled it condenses into a frosted
+// pill where each link shrinks to a dot, except the section in view (or the one
+// hovered / focused), which shows its label. A bar along the top tracks scroll progress.
 export const Navigation = () => {
   const [stuck, setStuck] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [current, setCurrent] = useState<string | null>(null); // section in view
+  const [pointed, setPointed] = useState<string | null>(null); // hovered or focused link
+  const progress = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let lastY = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      setStuck(y > 8);
-      if (Math.abs(y - lastY) > 6) setHidden(y > lastY && y > 400); // ignore jitter; never hide near the top
-      lastY = y;
+      setStuck(window.scrollY > 8);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      // Written straight to the DOM: no React re-render on every scroll frame.
+      if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Scroll spy: a section counts as current while it crosses the middle band of the viewport.
+  useEffect(() => {
+    const sections = links
+      .map(({ href }) => href.startsWith("/#") && document.getElementById(href.slice(2)))
+      .filter(Boolean) as HTMLElement[];
+    if (!sections.length) return; // pages without these sections (legal, blog) just show dots
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setCurrent(`/#${e.target.id}`);
+          else setCurrent((c) => (c === `/#${e.target.id}` ? null : c));
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    for (const s of sections) io.observe(s);
+    return () => io.disconnect();
+  }, []);
+
+  const open = pointed ?? current;
+
   return (
-    <header
-      className={cn(
-        "pointer-events-none fixed inset-x-0 top-0 z-50 transition-[transform,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-        stuck ? "py-3" : "py-5",
-        hidden && "-translate-y-full focus-within:translate-y-0" // tabbing into it brings it back
-      )}
-    >
-      <div className="ll-container">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <div aria-hidden className="h-1.5 w-full">
+        <div ref={progress} className="h-full w-full origin-left scale-x-0 bg-ll-teal-ink transition-transform duration-200" />
+      </div>
+
+      <div className={cn("ll-container transition-[padding]", EASE, stuck ? "pt-4" : "pt-6")}>
         <div
           className={cn(
-            "pointer-events-auto mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-6 rounded-full border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+            "pointer-events-auto mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-6 rounded-full border transition-all",
+            EASE,
             stuck
-              ? "max-w-[860px] border-ll-line bg-[color-mix(in_srgb,var(--ll-paper)_70%,transparent)] py-2 pl-5 pr-2 backdrop-blur-xl"
+              ? "max-w-[660px] border-ll-line bg-[color-mix(in_srgb,var(--ll-paper)_55%,transparent)] py-2 pl-5 pr-2 backdrop-blur-[27px]"
               : "max-w-full border-transparent bg-transparent py-1.5 pl-0 pr-0"
           )}
         >
@@ -56,26 +80,54 @@ export const Navigation = () => {
             <Image src="/images/ll-logo-white.png" alt="Lobby & Lounge" width={76} height={32} className="ll-on-dark h-8 w-auto" priority />
           </Link>
 
-          <nav aria-label="Main" className={cn("hidden items-center transition-[gap] duration-500 lg:flex", stuck ? "gap-1" : "gap-3")}>
-            {links.map(({ label, href }) => (
-              <a
-                key={href}
-                href={href}
-                className="ll-link group relative rounded-full px-3 py-1.5 text-[15px] font-medium text-ll-text-2 transition-colors hover:text-ll-text"
-              >
-                {label}
-                <span
-                  aria-hidden
-                  className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 scale-50 rounded-full bg-current opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100"
-                />
-              </a>
-            ))}
+          <nav aria-label="Main" className="hidden items-center lg:flex" onMouseLeave={() => setPointed(null)}>
+            {links.map(({ label, href }) => {
+              const collapsed = stuck && open !== href;
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  aria-current={current === href ? "location" : undefined}
+                  onMouseEnter={() => setPointed(href)}
+                  onFocus={() => setPointed(href)}
+                  onBlur={() => setPointed(null)}
+                  className={cn(
+                    "ll-link relative flex h-9 items-center justify-center rounded-full text-[15px] font-medium transition-all",
+                    EASE,
+                    stuck ? "px-2" : "px-3",
+                    open === href ? "text-ll-text" : "text-ll-text-2 hover:text-ll-text"
+                  )}
+                >
+                  {/* The label stays in the accessibility tree when collapsed; only its width and opacity change. */}
+                  <span
+                    className={cn(
+                      "overflow-hidden whitespace-nowrap transition-all",
+                      EASE,
+                      collapsed ? "max-w-0 opacity-0" : "max-w-[9rem] opacity-100"
+                    )}
+                  >
+                    {label}
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "h-[5px] w-[5px] shrink-0 rounded-full bg-ll-text transition-all",
+                      EASE,
+                      collapsed ? "scale-100 opacity-100" : "absolute scale-50 opacity-0"
+                    )}
+                  />
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-4 justify-self-end">
             <Link
               href="/signin"
-              className="ll-link hidden rounded-sm text-[15px] font-medium text-ll-text-2 hover:text-ll-text sm:block"
+              className={cn(
+                "ll-link hidden rounded-sm text-[15px] font-medium text-ll-text-2 hover:text-ll-text",
+                !stuck && "sm:block" // the pill keeps only the primary action, like the reference
+              )}
             >
               Log in
             </Link>
