@@ -7,7 +7,7 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
-  // Same order as the sections on the page, so the scroll-spy dots advance left to right.
+  // Same order as the sections on the page, so the highlight advances left to right.
   { label: "Business types", href: "/#business-types" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "Licensing", href: "/#licensing" },
@@ -18,13 +18,12 @@ const links = [
 
 const EASE = "duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
 
-// Transparent full-width bar at the top. Once scrolled it condenses into a frosted
-// pill where each link shrinks to a dot, except the section in view (or the one
-// hovered / focused), which shows its label. A bar along the top tracks scroll progress.
+// Transparent full-width bar at the top; once scrolled it gains a frosted pill
+// background. Every link always shows its label, and the section in view gets a
+// highlight with a teal dot. A bar along the top tracks scroll progress.
 export const Navigation = () => {
   const [stuck, setStuck] = useState(false);
   const [current, setCurrent] = useState<string | null>(null); // section in view
-  const [pointed, setPointed] = useState<string | null>(null); // hovered or focused link
   const progress = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,7 +45,7 @@ export const Navigation = () => {
     const sections = links
       .map(({ href }) => href.startsWith("/#") && document.getElementById(href.slice(2)))
       .filter(Boolean) as HTMLElement[];
-    if (!sections.length) return; // pages without these sections (legal, blog) just show dots
+    if (!sections.length) return; // pages without these sections (legal, blog) highlight nothing
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -70,8 +69,6 @@ export const Navigation = () => {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const open = pointed ?? current;
-
   return (
     <header className="ll-nav-in pointer-events-none fixed inset-x-0 top-0 z-50">
       <div aria-hidden className="h-1.5 w-full">
@@ -81,11 +78,11 @@ export const Navigation = () => {
       <div className={cn("ll-container transition-[padding]", EASE, stuck ? "pt-4" : "pt-6")}>
         <div
           className={cn(
-            "pointer-events-auto mx-auto grid grid-cols-[1fr_auto] items-center gap-3 rounded-full border transition-all sm:gap-6 lg:grid-cols-[1fr_auto_1fr]",
+            "pointer-events-auto mx-auto grid grid-cols-[1fr_auto] items-center gap-3 rounded-full border transition-all sm:gap-6 lg:grid-cols-[auto_1fr_auto] xl:grid-cols-[1fr_auto_1fr]",
             EASE,
             stuck
-              ? "max-w-[660px] border-ll-line bg-[color-mix(in_srgb,var(--ll-paper)_55%,transparent)] py-2 pl-5 pr-2 backdrop-blur-[27px]"
-              : "max-w-full border-transparent bg-transparent py-1.5 pl-0 pr-0"
+              ? "border-ll-line bg-[color-mix(in_srgb,var(--ll-paper)_55%,transparent)] py-2 pl-5 pr-2 backdrop-blur-[27px]"
+              : "border-transparent bg-transparent py-1.5 pl-0 pr-0"
           )}
         >
           <Link href="/" className="ll-link ll-logo justify-self-start rounded-md">
@@ -94,40 +91,29 @@ export const Navigation = () => {
             <Image src="/images/ll-logo-white.png" alt="Lobby & Lounge" width={76} height={32} className="ll-on-dark h-8 w-auto" priority />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center lg:flex" onMouseLeave={() => setPointed(null)}>
+          <nav aria-label="Main" className="hidden items-center justify-self-center lg:flex">
             {links.map(({ label, href }) => {
-              const collapsed = stuck && open !== href;
+              const here = current === href;
               return (
                 <a
                   key={href}
                   href={href}
-                  aria-current={current === href ? "location" : undefined}
-                  onMouseEnter={() => setPointed(href)}
-                  onFocus={() => setPointed(href)}
-                  onBlur={() => setPointed(null)}
+                  aria-current={here ? "location" : undefined}
                   className={cn(
-                    "ll-link group relative flex h-9 items-center justify-center rounded-full text-[15px] font-medium transition-all",
+                    "ll-link relative flex h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[14px] font-medium transition-colors xl:px-3 xl:text-[15px]",
                     EASE,
-                    stuck ? "min-w-[21px] px-2" : "px-3",
-                    open === href ? "text-ll-text" : "text-ll-text-2 hover:text-ll-text"
+                    here
+                      ? "bg-[color-mix(in_srgb,var(--ll-text)_10%,transparent)] text-ll-text"
+                      : "text-ll-text-2 hover:text-ll-text"
                   )}
                 >
-                  {/* The label stays in the accessibility tree when collapsed; only its width and opacity change. */}
-                  <span
-                    className={cn(
-                      "overflow-hidden whitespace-nowrap transition-all",
-                      EASE,
-                      collapsed ? "max-w-0 opacity-0" : "max-w-[9rem] opacity-100"
-                    )}
-                  >
-                    {label}
-                  </span>
+                  {label}
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute h-[5px] w-[5px] rounded-full bg-ll-text transition-all group-hover:scale-150",
+                      "absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-ll-teal-ink transition-all",
                       EASE,
-                      collapsed ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                      here ? "scale-100 opacity-100" : "scale-0 opacity-0"
                     )}
                   />
                 </a>
@@ -139,8 +125,7 @@ export const Navigation = () => {
             <Link
               href="/signin"
               className={cn(
-                "ll-link hidden rounded-sm text-[15px] font-medium text-ll-text-2 hover:text-ll-text",
-                !stuck && "sm:block" // the pill keeps only the primary action, like the reference
+                "ll-link hidden whitespace-nowrap rounded-sm text-[15px] font-medium text-ll-text-2 hover:text-ll-text sm:block"
               )}
             >
               Log in
