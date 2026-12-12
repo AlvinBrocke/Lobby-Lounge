@@ -18,8 +18,8 @@ const links = [
 
 const EASE = "duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
 
-// Transparent full-width bar at the top; once scrolled it gains a frosted pill
-// background. Every link always shows its label, and the section in view gets a
+// Transparent full-width bar at the top; once scrolled it becomes a frosted glass
+// pill (.ll-glass in globals.css). Every link always shows its label, and the section in view gets a
 // highlight with a teal dot. A bar along the top tracks scroll progress.
 export const Navigation = () => {
   const [stuck, setStuck] = useState(false);
@@ -81,7 +81,7 @@ export const Navigation = () => {
             "pointer-events-auto mx-auto grid grid-cols-[1fr_auto] items-center gap-3 rounded-full border transition-all sm:gap-6 lg:grid-cols-[auto_1fr_auto] xl:grid-cols-[1fr_auto_1fr]",
             EASE,
             stuck
-              ? "border-ll-line bg-[color-mix(in_srgb,var(--ll-paper)_55%,transparent)] py-2 pl-5 pr-2 backdrop-blur-[27px]"
+              ? "ll-glass py-2 pl-5 pr-2"
               : "border-transparent bg-transparent py-1.5 pl-0 pr-0"
           )}
         >

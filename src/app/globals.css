@@ -202,6 +202,24 @@
 /* Soft solid card: a faint white wash, no border, generous radius. */
 .ll-card { background: rgba(255, 255, 255, .05); border-radius: 20px; }
 
+/* Frosted nav once the page scrolls: translucent tint over a blurred, saturated
+   backdrop, a light top edge and a soft drop shadow. Solid where transparency is unwanted. */
+.ll-glass {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ll-paper) 50%, transparent),
+    color-mix(in srgb, var(--ll-paper) 28%, transparent));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: color-mix(in srgb, var(--ll-text) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -1px 0 rgba(255, 255, 255, .03),
+    0 12px 32px -14px rgba(0, 0, 0, .35);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ll-glass { background: var(--ll-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 /* Thin concentric rings radiating from the top centre, faded at the edges. */
 .ll-rings {
   background: repeating-radial-gradient(circle at 50% 22%, transparent 0 151px, rgba(255, 255, 255, .07) 152px, transparent 153px);
@@ -232,7 +250,9 @@ html:has(.ll-menu[open]) { overflow: hidden; }
   /* Native smooth scrolling fights Lenis, so it only applies where Lenis isn't running. */
   html:not(.lenis) { scroll-behavior: smooth; }
   .ll-rise { animation: ll-rise .9s var(--ll-ease) both; animation-delay: var(--d, 0s); }
-  .ll-nav-in { animation: ll-nav-in .8s var(--ll-ease) .15s both; }
+  /* backwards, not both: a forwards fill keeps the animation alive on <header>, which
+     stops the nav's backdrop-filter from seeing the page behind it (no blur). */
+  .ll-nav-in { animation: ll-nav-in .8s var(--ll-ease) .15s backwards; }
   .ll-menu[open] { animation: ll-menu-in .3s ease-out; }
   .ll-menu[open] .ll-menu-item { animation: ll-rise .7s var(--ll-ease) both; animation-delay: var(--d, 0s); }
 
