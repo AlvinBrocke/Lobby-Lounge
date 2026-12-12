@@ -17,7 +17,7 @@ export function PostCard({ post, priority }: { post: Post; priority?: boolean })
         <p style={{ margin: 0, fontSize: 14, fontWeight: 500, color: "var(--ll-accent)" }}>
           {post.category}
         </p>
-        <h2 style={{ margin: 0, fontFamily: "var(--ll-font-display)", fontSize: 20, fontWeight: 700, lineHeight: 1.3, letterSpacing: "-.01em", color: "var(--ll-on-ink-1)" }}>
+        <h2 style={{ margin: 0, fontFamily: "var(--ll-font-display)", fontSize: 22, fontWeight: 400, lineHeight: 1.25, letterSpacing: "-.03em", color: "var(--ll-on-ink-1)" }}>
           {post.title}
         </h2>
         <p className="ll-clamp-3" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "var(--ll-on-ink-2)" }}>
@@ -38,7 +38,7 @@ export function PostGrid({ posts, prioritiseFirst }: { posts: Post[]; prioritise
       ))}
       <style>{`
         .ll-post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-        .ll-post-card { display: flex; flex-direction: column; border: 1px solid var(--ll-ink-line); border-radius: 18px; overflow: hidden; background: var(--ll-ink-2); font-family: var(--ll-font-body); transition: transform .3s var(--ll-ease), border-color .3s; }
+        .ll-post-card { display: flex; flex-direction: column; border: 1px solid var(--ll-ink-line); border-radius: 20px; overflow: hidden; background: var(--ll-ink-2); font-family: var(--ll-font-body); transition: transform .3s var(--ll-ease), border-color .3s; }
         .ll-post-card:hover { transform: translateY(-4px); border-color: rgba(78,205,196,.45); }
         .ll-post-card-media { position: relative; aspect-ratio: 16 / 9; background: var(--ll-ink-3); }
         .ll-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

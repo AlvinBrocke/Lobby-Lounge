@@ -183,6 +183,19 @@
   color: var(--ll-text);
   color-scheme: dark;
 }
+/* Blog and Help are written against the ink tokens (like the legal pages under
+   .ll-light). Inside .ll-dark point them at the landing palette instead of the
+   app's blue-grey defaults. Auth keeps its own text shades. */
+.ll-dark:not(.ll-auth) {
+  --ll-ink-2: rgba(255, 255, 255, .05);
+  --ll-ink-3: #1a1a1a;
+  --ll-ink-line: rgba(255, 255, 255, .1);
+  --ll-on-ink-1: #FFFFFF;
+  --ll-on-ink-2: rgba(255, 255, 255, .7);
+  --ll-on-ink-3: rgba(255, 255, 255, .5);
+  --ll-accent: #4ECDC4;
+  --ll-accent-ink: #04201d;
+}
 .ll-dark .ll-btn-primary { background: #4ECDC4; color: #04201d; }
 .ll-dark .ll-btn-primary:hover { background: #74dad3; }
 .ll-dark .ll-btn-secondary { background: var(--ll-paper); }
