@@ -13,8 +13,8 @@ export function Prose({ children }: { children: React.ReactNode }) {
         .ll-prose { font-family: var(--ll-font-body); font-size: 16.5px; line-height: 1.75; color: var(--ll-on-ink-2); }
         .ll-prose > :first-child { margin-top: 0; }
         .ll-prose p { margin: 0 0 20px; }
-        .ll-prose h2 { font-family: var(--ll-font-display); font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; color: var(--ll-on-ink-1); margin: 48px 0 16px; }
-        .ll-prose h3 { font-family: var(--ll-font-display); font-size: 19px; font-weight: 600; color: var(--ll-on-ink-1); margin: 32px 0 12px; }
+        .ll-prose h2 { font-family: var(--ll-font-display); font-size: 30px; font-weight: 400; line-height: 1.2; letter-spacing: -.035em; color: var(--ll-on-ink-1); margin: 48px 0 16px; }
+        .ll-prose h3 { font-family: var(--ll-font-display); font-size: 20px; font-weight: 500; letter-spacing: -.02em; color: var(--ll-on-ink-1); margin: 32px 0 12px; }
         .ll-prose strong { color: var(--ll-on-ink-1); font-weight: 700; }
         .ll-prose em { color: var(--ll-on-ink-2); }
         .ll-prose a { color: var(--ll-accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(78,205,196,.35); transition: text-decoration-color .2s; overflow-wrap: anywhere; }

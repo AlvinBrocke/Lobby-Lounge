@@ -3,11 +3,12 @@
 import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { HeroCanvas } from "@/components/landing/HeroCanvas";
 
 const FEATURES = [
   "Fully licensed music for commercial use",
   "Curated playlists for every venue type",
-  "Smart scheduling — set it and forget it",
+  "Schedule the week once and it runs every week",
 ];
 
 function CheckIcon() {
@@ -128,132 +129,30 @@ interface AuthShellProps {
 
 export function AuthShell({ children, wide = false }: AuthShellProps) {
   return (
-    <div
-      className="ll-auth min-h-screen flex relative overflow-hidden"
-      style={{
-        background:
-          "radial-gradient(90% 70% at 100% 0%, rgba(34,211,194,.10) 0%, transparent 60%), var(--ll-auth-bg)",
-      }}
-    >
-      {/* Left brand panel — desktop only. Dark gradient, so it puts the
-          dark-theme accent values back for its own children. */}
-      <div
-        className="hidden lg:flex flex-col justify-between w-[440px] shrink-0 p-12 relative z-10 overflow-hidden"
-        style={
-          {
-            background: "var(--ll-auth-grad)",
-            "--ll-accent": "#4ECDC4",
-            "--ll-accent-ink": "#04201d",
-            "--ll-on-ink-2": "rgba(255,255,255,.78)",
-            "--ll-on-ink-3": "rgba(255,255,255,.6)",
-          } as React.CSSProperties
-        }
-      >
-        {/* Soundwave texture overlay */}
+    // .ll-dark brings the landing page's tokens (logo swap, buttons); .ll-auth the form roles.
+    <div className="ll-auth ll-dark relative flex min-h-[100dvh] overflow-hidden">
+      {/* Left brand panel, desktop only: the landing hero's moving 3D surface. */}
+      <div className="relative isolate z-10 hidden w-[460px] shrink-0 flex-col justify-between overflow-hidden border-r border-[var(--ll-auth-line-soft)] p-12 lg:flex">
         <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "url('/images/LL soundwave3.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            opacity: 0.14,
-            mixBlendMode: "screen",
-          }}
+          aria-hidden
+          className="absolute inset-0 -z-20"
+          style={{ background: "radial-gradient(ellipse 80% 60% at 50% 60%, rgba(44,181,176,.35), rgba(0,56,141,.25) 50%, transparent 80%)" }}
         />
-        {/* Logo */}
-        <Link href="/" className="block w-fit relative">
-          <Image
-            src="/images/ll-logo-white.png"
-            alt="Lobby & Lounge"
-            width={66}
-            height={28}
-            style={{ objectFit: "contain" }}
-            priority
-          />
+        <HeroCanvas className="absolute inset-0 -z-20 h-full w-full" />
+        <div aria-hidden className="ll-rings absolute inset-0 -z-10 opacity-60" />
+
+        <Link href="/" className="ll-link ll-logo relative block w-fit rounded-md">
+          <Image src="/images/ll-logo-white.png" alt="Lobby & Lounge" width={76} height={32} className="h-8 w-auto" priority />
         </Link>
 
-        {/* Headline + features */}
         <div className="relative">
-          <span
-            style={{
-              fontFamily: "var(--ll-font-body)",
-              fontWeight: 700,
-              fontSize: 11,
-              textTransform: "uppercase",
-              letterSpacing: ".2em",
-              color: "var(--ll-accent)",
-              display: "flex",
-              alignItems: "center",
-              gap: 9,
-              marginBottom: 22,
-            }}
-          >
-            <span
-              style={{
-                width: 22,
-                height: 1,
-                background: "var(--ll-accent)",
-                opacity: 0.6,
-              }}
-            />
-            Licensed music for hospitality
-          </span>
-
-          <h2
-            style={{
-              fontFamily: "var(--ll-font-display)",
-              fontWeight: 800,
-              fontSize: "clamp(32px, 4vw, 44px)",
-              lineHeight: 1.05,
-              letterSpacing: "-.03em",
-              color: "#fff",
-              marginBottom: 20,
-            }}
-          >
-            Music that sets
-            <br />
-            the perfect{" "}
-            <span
-              style={{
-                background: "var(--ll-grad-product)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                color: "transparent",
-              }}
-            >
-              atmosphere
-            </span>
+          <p className="ll-eyebrow">Licensed music for hospitality</p>
+          <h2 className="ll-h2 mt-5" style={{ fontSize: "clamp(34px, 3.4vw, 46px)" }}>
+            Set the perfect atmosphere in minutes
           </h2>
-
-          <p
-            style={{
-              fontFamily: "var(--ll-font-body)",
-              fontSize: 15,
-              lineHeight: 1.65,
-              color: "var(--ll-on-ink-2)",
-              marginBottom: 32,
-              maxWidth: 340,
-            }}
-          >
-            The complete music platform for hotels, cafés, restaurants, and retail.
-            Legal, curated, and built to impress.
-          </p>
-
-          <ul style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <ul className="mt-8 flex flex-col gap-3">
             {FEATURES.map((f) => (
-              <li
-                key={f}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  fontFamily: "var(--ll-font-body)",
-                  fontWeight: 500,
-                  fontSize: 13.5,
-                  color: "var(--ll-on-ink-2)",
-                }}
-              >
+              <li key={f} className="flex items-center gap-2.5 text-[14px] text-[var(--ll-auth-text-2)]">
                 <CheckIcon />
                 {f}
               </li>
@@ -261,25 +160,19 @@ export function AuthShell({ children, wide = false }: AuthShellProps) {
           </ul>
         </div>
 
-        {/* Now playing chip */}
         <div className="relative">
           <NowPlayingChip />
         </div>
       </div>
 
-      {/* Right — form area */}
-      <div className="flex-1 flex items-center justify-center p-6 overflow-y-auto relative z-10">
-        {/* Mobile logo */}
-        <div className="absolute top-6 left-6 lg:hidden">
-          <Link href="/">
-            <Image
-              src="/images/ll-logo-black.png"
-              alt="Lobby & Lounge"
-              width={57}
-              height={24}
-              style={{ objectFit: "contain" }}
-              priority
-            />
+      {/* Right: form area, with a faint teal glow like the landing sections. */}
+      <div
+        className="relative z-10 flex flex-1 items-center justify-center overflow-y-auto p-6 pt-24 lg:pt-6"
+        style={{ background: "radial-gradient(70% 50% at 100% 0%, rgba(78,205,196,.08), transparent 70%)" }}
+      >
+        <div className="absolute left-6 top-6 lg:hidden">
+          <Link href="/" className="ll-link ll-logo block rounded-md">
+            <Image src="/images/ll-logo-white.png" alt="Lobby & Lounge" width={76} height={32} className="h-8 w-auto" priority />
           </Link>
         </div>
 

@@ -1,6 +1,6 @@
 import type React from "react";
 
-/** Eyebrow + title + intro, matching the LegalPage header. */
+/** Eyebrow + title + intro, with the landing page's light display heading. */
 export function PageHeader({
   eyebrow,
   title,
@@ -15,7 +15,7 @@ export function PageHeader({
       <div style={{ fontFamily: "var(--ll-font-body)", fontSize: 14, fontWeight: 500, color: "var(--ll-accent)", margin: "0 0 14px" }}>
         {eyebrow}
       </div>
-      <h1 style={{ fontFamily: "var(--ll-font-display)", fontSize: "clamp(32px, 4vw, 44px)", fontWeight: 600, lineHeight: 1.08, letterSpacing: "-.03em", color: "var(--ll-on-ink-1)", margin: 0 }}>
+      <h1 style={{ fontFamily: "var(--ll-font-display)", fontSize: "clamp(40px, 5.5vw, 72px)", fontWeight: 400, lineHeight: 1.02, letterSpacing: "-.045em", color: "var(--ll-on-ink-1)", margin: 0 }}>
         {title}
       </h1>
       {children && (

@@ -4,6 +4,8 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import { Analytics } from "@vercel/analytics/next";
+import { PageTransition } from "@/components/landing/PageTransition";
+import { introScript } from "@/lib/site";
 
 // One family for the whole product — a neutral grotesk close to the wordmark.
 const geist = Geist({
@@ -45,6 +47,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        {/* Must run before first paint, so it is inline rather than a next/script. */}
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
       <body
         className={`${geist.variable} font-sans antialiased bg-background text-foreground`}
       >
@@ -58,6 +64,8 @@ export default function RootLayout({
             {children}
           </ConvexClientProvider>
         </ClerkProvider>
+        {/* Root layout so it persists across navigation; only acts between public pages. */}
+        <PageTransition />
         <Analytics />
       </body>
     </html>

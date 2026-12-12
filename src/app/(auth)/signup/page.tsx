@@ -313,7 +313,7 @@ export default function SignupPage() {
     height: 48,
     background: "var(--ll-auth-field)",
     border: "1px solid var(--ll-auth-line)",
-    borderRadius: 12,
+    borderRadius: 999,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

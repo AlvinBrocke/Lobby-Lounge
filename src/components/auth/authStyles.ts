@@ -6,28 +6,28 @@ import type React from "react";
 export const cardStyle: React.CSSProperties = {
   background: "var(--ll-auth-card)",
   border: "1px solid var(--ll-auth-line-soft)",
-  borderRadius: 24,
+  borderRadius: 20,
   padding: "40px 36px",
-  boxShadow: "0 30px 70px -24px var(--ll-auth-shadow)",
   overflow: "hidden",
   position: "relative",
 };
 
-// The 7px brand-gradient strip along the top of every design screen.
+// A hairline of teal light along the top of every card.
 export const cardStripStyle: React.CSSProperties = {
   position: "absolute",
   top: 0,
   left: 0,
   right: 0,
-  height: 7,
-  background: "var(--ll-auth-grad)",
+  height: 1,
+  background: "linear-gradient(90deg, transparent, var(--ll-accent), transparent)",
 };
 
 export const headingStyle: React.CSSProperties = {
   fontFamily: "var(--ll-font-display)",
-  fontWeight: 800,
-  fontSize: 26,
-  letterSpacing: "-.025em",
+  fontWeight: 400,
+  fontSize: 32,
+  lineHeight: 1.1,
+  letterSpacing: "-.04em",
   color: "var(--ll-auth-text)",
   margin: "0 0 8px",
 };
@@ -90,9 +90,9 @@ export function primaryButtonStyle(disabled: boolean): React.CSSProperties {
     background: "var(--ll-accent)",
     color: "var(--ll-accent-ink)",
     border: "none",
-    borderRadius: 12,
+    borderRadius: 999,
     fontFamily: "var(--ll-font-body)",
-    fontWeight: 700,
+    fontWeight: 500,
     fontSize: 15,
     cursor: disabled ? "not-allowed" : "pointer",
     opacity: disabled ? 0.55 : 1,

@@ -18,7 +18,7 @@ export function SupportCard({ lines, subject }: { lines: string[]; subject?: str
             ) : (
               <>
                 {before}
-                <a href={supportHref(subject)} style={{ color: "var(--ll-accent)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 }}>
+                <a href={supportHref(subject)} style={{ color: "var(--ll-accent)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: 3 }}>
                   Submit a request
                 </a>
                 {after}

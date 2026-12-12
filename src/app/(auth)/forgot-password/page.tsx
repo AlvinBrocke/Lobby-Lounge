@@ -98,9 +98,9 @@ export default function ForgotPasswordPage() {
     background: "var(--ll-accent)",
     color: "var(--ll-accent-ink)",
     border: "none",
-    borderRadius: 12,
+    borderRadius: 999,
     fontFamily: "var(--ll-font-body)",
-    fontWeight: 700,
+    fontWeight: 500,
     fontSize: 15,
     cursor: loading ? "not-allowed" : "pointer",
     opacity: loading ? 0.7 : 1,
@@ -148,9 +148,9 @@ export default function ForgotPasswordPage() {
           <h1
             style={{
               fontFamily: "var(--ll-font-display)",
-              fontWeight: 800,
-              fontSize: 28,
-              letterSpacing: "-.025em",
+              fontWeight: 400,
+              fontSize: 32,
+              letterSpacing: "-.04em",
               color: "var(--ll-auth-text)",
               marginBottom: 8,
             }}
