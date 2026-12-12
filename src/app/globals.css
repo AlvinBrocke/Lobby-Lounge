@@ -215,6 +215,15 @@
 /* Soft solid card: a faint white wash, no border, generous radius. */
 .ll-card { background: rgba(255, 255, 255, .05); border-radius: 20px; }
 
+/* Logo cover (PageTransition). Hidden unless the head script marked the first load;
+   GSAP takes over with inline styles after that. If the script ran but JS never
+   does, the failsafe hides the cover after 6s rather than blocking the page. */
+.ll-cover { visibility: hidden; }
+html[data-ll-intro] .ll-cover { visibility: visible; animation: ll-cover-failsafe 0s 6s forwards; }
+@keyframes ll-cover-failsafe { to { visibility: hidden; } }
+/* Hold entrance animations under the cover so they play as it lifts. */
+html[data-ll-intro] :is(.ll-rise, .ll-nav-in) { animation-play-state: paused; }
+
 /* Frosted nav once the page scrolls: translucent tint over a blurred, saturated
    backdrop, a light top edge and a soft drop shadow. Solid where transparency is unwanted. */
 .ll-glass {

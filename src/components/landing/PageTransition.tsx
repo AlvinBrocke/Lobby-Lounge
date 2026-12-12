@@ -3,16 +3,15 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "gsap";
-
-// Public pages that get the logo cover. The app (dashboard, playlists…) never does.
-const SITE = /^\/(?:$|blog|help|privacy|terms|cookies|signin|signup|forgot-password)(?:\/|$)/;
+import { PUBLIC_PAGE as SITE } from "@/lib/site";
 
 const COVERED = "inset(0% 0% 0% 0%)";
 
 // Logo cover page transition. Lives in the root layout so it survives navigation:
 // a link click between public pages is intercepted, a dark panel wipes up over the
 // page with the LL mark in the middle, the route changes underneath it, then the
-// panel carries on upward to reveal the new page. Skipped under reduced motion.
+// panel carries on upward to reveal the new page. The first public page of a session
+// also opens behind the cover (see introScript in lib/site.ts). Skipped under reduced motion.
 export function PageTransition() {
   const router = useRouter();
   const pathname = usePathname();
@@ -20,6 +19,19 @@ export function PageTransition() {
   const logo = useRef<HTMLDivElement>(null);
   const busy = useRef(false); // a transition is in flight
   const target = useRef<string | null>(null); // pathname we're navigating to
+
+  // First load: the inline script already showed the cover (html[data-ll-intro]).
+  // Bring the logo in, hold until fonts are ready (at least ~1s), then lift it.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (!html.hasAttribute("data-ll-intro")) return;
+    sessionStorage.setItem("ll-intro", "1");
+    busy.current = true;
+    gsap.set(cover.current, { visibility: "visible" });
+    gsap.fromTo(logo.current, { opacity: 0, scale: 0.85, rotate: -8 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.6, ease: "power3.out" });
+    const minHold = new Promise((r) => setTimeout(r, 1000));
+    Promise.all([minHold, document.fonts.ready]).then(() => reveal());
+  }, []);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -55,6 +67,8 @@ export function PageTransition() {
 
   function reveal() {
     target.current = null;
+    // Unpauses the page's entrance animations (.ll-rise, nav) as the cover lifts.
+    document.documentElement.removeAttribute("data-ll-intro");
     gsap
       .timeline({ onComplete: () => { busy.current = false; } })
       .to(logo.current, { opacity: 0, scale: 1.08, duration: 0.35, ease: "power2.in" }, 0.15)
@@ -72,8 +86,8 @@ export function PageTransition() {
     <div
       ref={cover}
       aria-hidden
-      className="fixed inset-0 z-[100] grid place-items-center bg-[#0D0D0D]"
-      style={{ visibility: "hidden", clipPath: COVERED }}
+      className="ll-cover fixed inset-0 z-[100] grid place-items-center bg-[#0D0D0D]"
+      style={{ clipPath: COVERED }}
     >
       <div
         className="pointer-events-none absolute inset-0"
