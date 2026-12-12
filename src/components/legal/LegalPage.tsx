@@ -40,7 +40,7 @@ export function LegalPage({
         <p style={{ ...body, fontSize: 14, fontWeight: 500, color: "var(--ll-accent)", margin: "0 0 14px" }}>
           Lobby &amp; Lounge Music Inc. · Legal
         </p>
-        <h1 style={{ fontFamily: "var(--ll-font-display)", fontSize: "clamp(32px, 4vw, 44px)", fontWeight: 600, lineHeight: 1.05, letterSpacing: "-.03em", color: "var(--ll-on-ink-1)", margin: 0 }}>
+        <h1 style={{ fontFamily: "var(--ll-font-display)", fontSize: "clamp(40px, 5.5vw, 72px)", fontWeight: 400, lineHeight: 1.02, letterSpacing: "-.045em", color: "var(--ll-on-ink-1)", margin: 0 }}>
           {title}
         </h1>
         <p style={{ ...body, fontSize: 14, color: "var(--ll-on-ink-3)", margin: "16px 0 0" }}>
@@ -99,7 +99,7 @@ export function Section({
 }) {
   return (
     <section id={id} style={{ scrollMarginTop: 96, marginBottom: 52 }}>
-      <h2 style={{ fontFamily: "var(--ll-font-display)", fontSize: 24, fontWeight: 700, lineHeight: 1.25, letterSpacing: "-.02em", color: "var(--ll-on-ink-1)", margin: "0 0 18px", display: "flex", gap: 14 }}>
+      <h2 style={{ fontFamily: "var(--ll-font-display)", fontSize: 30, fontWeight: 400, lineHeight: 1.2, letterSpacing: "-.035em", color: "var(--ll-on-ink-1)", margin: "0 0 18px", display: "flex", gap: 14 }}>
         <span style={{ color: "var(--ll-accent)", flexShrink: 0 }}>{number}.</span>
         <span>{title}</span>
       </h2>
@@ -111,7 +111,7 @@ export function Section({
 export function Sub({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginTop: 26 }}>
-      <h3 style={{ fontFamily: "var(--ll-font-display)", fontSize: 17, fontWeight: 700, color: "var(--ll-on-ink-1)", margin: "0 0 10px" }}>{title}</h3>
+      <h3 style={{ fontFamily: "var(--ll-font-display)", fontSize: 19, fontWeight: 500, letterSpacing: "-.02em", color: "var(--ll-on-ink-1)", margin: "0 0 10px" }}>{title}</h3>
       {children}
     </div>
   );
@@ -185,7 +185,7 @@ export function LegalTable({ columns, rows }: { columns: string[]; rows: LegalTa
                 const value: React.ReactNode = isToned(cell) ? cell.value : cell;
                 const tone = isToned(cell) ? cell.tone : null;
                 return (
-                  <td key={ci} style={{ padding: "12px 14px", verticalAlign: "top", borderBottom: ri === rows.length - 1 ? "none" : "1px solid var(--ll-ink-line)", color: tone ? toneColor[tone] : ci === 0 ? "#fff" : "var(--ll-on-ink-2)", fontWeight: tone || ci === 0 ? 700 : 400 }}>
+                  <td key={ci} style={{ padding: "12px 14px", verticalAlign: "top", borderBottom: ri === rows.length - 1 ? "none" : "1px solid var(--ll-ink-line)", color: tone ? toneColor[tone] : ci === 0 ? "var(--ll-on-ink-1)" : "var(--ll-on-ink-2)", fontWeight: tone || ci === 0 ? 700 : 400 }}>
                     {value}
                   </td>
                 );

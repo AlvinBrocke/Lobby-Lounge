@@ -1,54 +1,28 @@
 import Link from "next/link";
-import { Music } from "lucide-react";
 
+// Landing-page look: near-black, teal glow, light display type, pill buttons.
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#0A0E12] flex flex-col items-center justify-center px-6 text-center relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#4ECDC4]/5 rounded-full blur-[120px]" />
-      </div>
+    <div className="ll-dark relative isolate flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-6 text-center">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{ background: "radial-gradient(45% 45% at 50% 45%, rgba(44,181,176,.2), rgba(0,56,141,.1) 50%, transparent 75%)" }}
+      />
 
-      <div className="relative z-10 flex flex-col items-center gap-6 max-w-md">
-        {/* Icon */}
-        <div className="w-16 h-16 rounded-2xl bg-[#4ECDC4]/10 border border-[#4ECDC4]/20 flex items-center justify-center">
-          <Music className="w-7 h-7 text-[#4ECDC4]" />
-        </div>
+      <p className="text-[clamp(96px,18vw,180px)] font-light leading-none tracking-[-0.06em] text-ll-teal-ink">404</p>
+      <h1 className="mt-6 text-[clamp(32px,4.5vw,52px)] font-normal leading-tight tracking-[-0.04em]">Page not found</h1>
+      <p className="mt-4 max-w-md text-base leading-relaxed text-ll-text-2">
+        The page you&apos;re looking for doesn&apos;t exist or may have been moved.
+      </p>
 
-        {/* Code */}
-        <p
-          className="text-[88px] font-bold leading-none text-[#4ECDC4]"
-        >
-          404
-        </p>
-
-        {/* Heading */}
-        <div>
-          <h1
-            className="text-2xl font-bold text-white mb-2"
-          >
-            Page not found
-          </h1>
-          <p className="text-[#6C7783] text-sm leading-relaxed">
-            The track you&apos;re looking for doesn&apos;t exist or may have been moved.
-          </p>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-3 mt-2">
-          <Link
-            href="/dashboard"
-            className="px-5 py-2.5 bg-[#4ECDC4] text-[#04201d] rounded-xl text-sm font-bold hover:opacity-90 transition-opacity"
-          >
-            Go to Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="px-5 py-2.5 bg-white/5 border border-white/10 text-white/70 rounded-xl text-sm font-semibold hover:bg-white/10 transition-colors"
-          >
-            Home
-          </Link>
-        </div>
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <Link href="/" className="ll-btn ll-btn-primary">
+          <span className="ll-roll"><span>Back to home</span></span>
+        </Link>
+        <Link href="/dashboard" className="ll-btn ll-btn-secondary">
+          <span className="ll-roll"><span>Go to dashboard</span></span>
+        </Link>
       </div>
     </div>
   );
