@@ -93,10 +93,11 @@ export function PageTransition() {
         className="pointer-events-none absolute inset-0"
         style={{ background: "radial-gradient(40% 40% at 50% 50%, rgba(44,181,176,.18), transparent 70%)" }}
       />
-      <div ref={logo} className="relative h-28 w-28 opacity-0 md:h-36 md:w-36">
+      <div ref={logo} className="relative opacity-0">
         {/* Plain <img>: it must already be loaded when the cover appears, so no lazy loading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logos/LL%20White%20on%20Black%20Logo.png" alt="" className="h-full w-full" />
+        {/* The LL mark from "LL White on Black Logo.png" with the dark circle removed. */}
+        <img src="/logos/ll-mark-white.png" alt="" width={426} height={559} className="h-16 w-auto md:h-20" />
       </div>
     </div>
   );
