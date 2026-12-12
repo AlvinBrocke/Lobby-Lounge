@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import { Analytics } from "@vercel/analytics/next";
+import { PageTransition } from "@/components/landing/PageTransition";
 
 // One family for the whole product — a neutral grotesk close to the wordmark.
 const geist = Geist({
@@ -58,6 +59,8 @@ export default function RootLayout({
             {children}
           </ConvexClientProvider>
         </ClerkProvider>
+        {/* Root layout so it persists across navigation; only acts between public pages. */}
+        <PageTransition />
         <Analytics />
       </body>
     </html>
