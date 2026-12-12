@@ -38,19 +38,9 @@ const legalLinks = [
   { label: "Do Not Sell or Share My Personal Information", href: "/privacy#do-not-sell" },
 ];
 
-// Progressive blur over the big wordmark: stacked backdrop blurs, each masked to
-// start lower than the last, so the logo goes from sharp at the top to soft at the
-// cropped bottom edge. (One blur layer with a gradient mask looks banded.)
-const blurSteps = [
-  { blur: 2, from: 35 },
-  { blur: 6, from: 48 },
-  { blur: 14, from: 60 },
-  { blur: 28, from: 72 },
-];
-
 export const Footer = () => (
   <div data-ll-footer className="relative overflow-hidden border-t border-ll-line bg-ll-paper-2">
-  <footer data-ll-footer-inner className="pt-16 text-ll-text">
+  <footer data-ll-footer-inner className="pt-16 pb-10 text-ll-text">
     <div className="ll-container">
       <div className="grid gap-10 border-b border-ll-line pb-12 sm:grid-cols-2 md:grid-cols-[1.6fr_repeat(3,1fr)]">
         <div>
@@ -88,26 +78,6 @@ export const Footer = () => (
             </Link>
           ))}
         </span>
-      </div>
-
-      {/* Decorative: the full-width wordmark, cropped by the bottom edge and blurred toward it. */}
-      <div aria-hidden className="relative mt-16 h-[clamp(130px,33vw,400px)] select-none overflow-hidden">
-        <Image src="/images/ll-logo-color.png" alt="" width={1548} height={652} sizes="(max-width: 1200px) 100vw, 1200px" className="ll-on-light w-full" />
-        <Image src="/images/ll-logo-white.png" alt="" width={1548} height={652} sizes="(max-width: 1200px) 100vw, 1200px" className="ll-on-dark w-full" />
-        {blurSteps.map(({ blur, from }) => (
-          <div
-            key={blur}
-            className="absolute inset-0"
-            style={{
-              backdropFilter: `blur(${blur}px)`,
-              WebkitBackdropFilter: `blur(${blur}px)`,
-              maskImage: `linear-gradient(to bottom, transparent ${from}%, #000 ${from + 25}%)`,
-              WebkitMaskImage: `linear-gradient(to bottom, transparent ${from}%, #000 ${from + 25}%)`,
-            }}
-          />
-        ))}
-        {/* Fade the last of it into the footer background. */}
-        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-b from-transparent to-ll-paper-2" />
       </div>
     </div>
   </footer>
