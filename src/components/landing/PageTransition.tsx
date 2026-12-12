@@ -97,7 +97,7 @@ export function PageTransition() {
         {/* Plain <img>: it must already be loaded when the cover appears, so no lazy loading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {/* The LL mark from "LL White on Black Logo.png" with the dark circle removed. */}
-        <img src="/logos/ll-mark-white.png" alt="" width={426} height={559} className="h-16 w-auto md:h-20" />
+        <img src="/logos/ll-mark-white.png" alt="" width={426} height={559} className="h-28 w-auto md:h-40" />
       </div>
     </div>
   );
