@@ -140,7 +140,7 @@ npx convex run userProfiles:setPlan '{"clerkUserId":"user_...","plan":"basic"}'
 npx convex run userProfiles:extendTrial '{"clerkUserId":"user_...","days":14}'   # days from now; default 30
 ```
 
-Audio URLs are only ever returned by `playlists.getTracks` and `artists.get`, both behind `canPlay()`; `tracks.search`, `artists.list` and `artists.related` strip them and `tracks.list`/`get` are internal. Keep it that way, or the gate can be bypassed.
+Audio URLs are only ever returned by `playlists.getTracks` and `artists.get`, both behind `canPlay()`, plus the public `playlists.landingSamples` (one track each from 4 named curated playlists, listed in `LANDING_SAMPLES`, for the landing page's playable cards); `tracks.search`, `artists.list` and `artists.related` strip them and `tracks.list`/`get` are internal. Keep it that way, or the gate can be bypassed.
 
 `JAMENDO_CLIENT_ID`, `CLERK_JWT_ISSUER_DOMAIN` and the `STRIPE_*` / `SITE_URL` vars above are **not** Next.js env vars — they're read Convex-side (`convex/jamendo.ts` and `convex/auth.config.ts`), so they must be set via the Convex CLI (`npx convex env set JAMENDO_CLIENT_ID <value>`, add `--prod` for production), not in `.env.local`.
 
