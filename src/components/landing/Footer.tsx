@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FooterParallax } from "./FooterParallax";
+import { SALES_URL } from "@/lib/site";
 
 const footerCols = [
   {
@@ -17,7 +18,7 @@ const footerCols = [
     title: "Company",
     links: [
       { label: "Research", href: "/#results" },
-      { label: "Talk to sales", href: "mailto:hello@lobbylounge.com" },
+      { label: "Talk to sales", href: SALES_URL },
     ],
   },
   {
@@ -59,7 +60,7 @@ export const Footer = () => (
             <ul className="mt-4 grid gap-3">
               {col.links.map(({ label, href }) => (
                 <li key={label}>
-                  <a href={href} className="ll-link rounded-sm text-sm text-ll-text-2 hover:text-ll-text">
+                  <a href={href} {...(href.startsWith("http") && { target: "_blank", rel: "noopener" })} className="ll-link rounded-sm text-sm text-ll-text-2 hover:text-ll-text">
                     {label}
                   </a>
                 </li>

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { HeroCanvas } from "@/components/landing/HeroCanvas";
 import { BusinessTypes } from "@/components/landing/BusinessTypes";
-import { LandingVideo } from "@/components/landing/LandingVideo";
+import Image from "next/image";
 
 const delay = (d: string) => ({ "--d": d }) as React.CSSProperties;
 
@@ -26,12 +26,12 @@ export const Hero = () => (
 
     <div className="ll-container text-center">
       <h1 className="ll-h1 ll-rise mx-auto max-w-5xl">
-        Music for your business,
-        <br className="hidden sm:block" /> licensed and curated
+        Music for Small &amp;
+        <br className="hidden sm:block" /> Mid-sized Business
       </h1>
 
       <p className="ll-lead ll-rise mx-auto mt-7 md:text-lg" style={delay(".12s")}>
-        Background music for hotels, cafés, restaurants and retail. Set the atmosphere from any browser.
+        Licensed and curated background music for hospitality and retail establishments. Stream real music from real independent artists at a real price.
       </p>
 
       <div className="ll-rise mt-10 flex flex-wrap items-center justify-center gap-3" style={delay(".22s")}>
@@ -48,15 +48,17 @@ export const Hero = () => (
       </div>
     </div>
 
-    {/* Product preview overlapping the hero's bottom edge, as a real walkthrough rather than a mock. */}
-    <div className="ll-rise ll-container relative mt-14 max-w-[1180px] md:mt-20" style={delay(".4s")}>
-      <div className="rounded-[22px] bg-white/[.06] p-1.5 shadow-[0_40px_120px_-40px_rgba(44,181,176,.45)] md:p-2">
-        <LandingVideo
-          src="/videos/landing/dashboard-playlists.mp4"
-          poster="/videos/landing/dashboard-playlists.jpg"
-          label="Walkthrough of the Lobby & Lounge dashboard: daytime sets, evening playlists, genres and the weekly schedule"
-        />
-      </div>
+    {/* The real Playlists screen on an iPad, overlapping the hero's bottom edge. The PNG is transparent around the device. */}
+    <div className="ll-rise ll-container relative mt-10 max-w-[1320px] md:mt-14" style={delay(".4s")}>
+      <Image
+        src="/images/landing/app-playlists.png"
+        alt="The Lobby & Lounge Playlists screen on an iPad: daytime sets, evening playlists, an up-next queue and the player"
+        width={2176}
+        height={1630}
+        sizes="(min-width: 1320px) 1320px, 100vw"
+        priority
+        className="h-auto w-full drop-shadow-[0_40px_80px_rgba(44,181,176,.25)]"
+      />
     </div>
   </section>
 );

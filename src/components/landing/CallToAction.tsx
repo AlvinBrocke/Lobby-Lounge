@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { SALES_URL } from "@/lib/site";
 
 // Closing section echoes the hero: rings and a teal glow behind a centred headline.
 export const CallToAction = () => (
@@ -20,8 +21,8 @@ export const CallToAction = () => (
         <Link href="/signup" className="ll-btn ll-btn-primary ll-btn-lg">
           <span className="ll-roll"><span>Start free trial</span></span>
         </Link>
-        <a href="#pricing" className="ll-btn ll-btn-secondary ll-btn-lg">
-          <span className="ll-roll"><span>View pricing</span></span>
+        <a href={SALES_URL} target="_blank" rel="noopener" className="ll-btn ll-btn-secondary ll-btn-lg">
+          <span className="ll-roll"><span>Talk to sales</span></span>
         </a>
       </div>
     </div>
