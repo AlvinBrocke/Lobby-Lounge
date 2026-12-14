@@ -415,4 +415,38 @@ describe("playlists", () => {
       expect(track.audioUrl).toBe("https://a/1.mp3");
     });
   });
+  it("landingSamples gives signed-out visitors one playable track per landing playlist", async () => {
+    const t = convexTest(schema, import.meta.glob("./**/*.ts"));
+    const [jazz, mine, silent, playable] = await t.run(async (ctx) => [
+      await ctx.db.insert("playlists", { name: "Dinner Jazz", curated: true, isPublic: true }),
+      // A user's playlist with a landing name must never leak.
+      await ctx.db.insert("playlists", { name: "Morning Boost", clerkUserId: USER, isPublic: true }),
+      await ctx.db.insert("tracks", { name: "No audio" }),
+      await ctx.db.insert("tracks", { name: "Blue", artist: "Trio", audioUrl: "https://a/blue.mp3" }),
+    ]);
+    await t.mutation(internal.playlists.appendTracks, { playlistId: jazz, trackIds: [silent, playable] });
+    await t.run((ctx) => ctx.db.insert("playlistTracks", { playlistId: mine, trackId: playable, position: 0 }));
+
+    const samples = await t.query(api.playlists.landingSamples, {});
+    expect(samples).toHaveLength(1);
+    expect(samples[0].name).toBe("Dinner Jazz");
+    expect(samples[0].sample).toEqual({ name: "Blue", artist: "Trio", audioUrl: "https://a/blue.mp3" });
+  });
+
+  it("landingSamples never gives two playlists the same song", async () => {
+    const t = convexTest(schema, import.meta.glob("./**/*.ts"));
+    const [brunch, retail, a, b, c] = await t.run(async (ctx) => [
+      await ctx.db.insert("playlists", { name: "Morning Boost", curated: true, isPublic: true }),
+      await ctx.db.insert("playlists", { name: "Retail Energy", curated: true, isPublic: true }),
+      // The same song stored twice, as the Jamendo sync can do.
+      await ctx.db.insert("tracks", { name: "Red", artist: "Egor", audioUrl: "https://a/red.mp3?x" }),
+      await ctx.db.insert("tracks", { name: "Red", artist: "Egor", audioUrl: "https://a/red.mp3?y" }),
+      await ctx.db.insert("tracks", { name: "Gold", artist: "Ana", audioUrl: "https://a/gold.mp3" }),
+    ]);
+    await t.mutation(internal.playlists.appendTracks, { playlistId: brunch, trackIds: [a] });
+    await t.mutation(internal.playlists.appendTracks, { playlistId: retail, trackIds: [b, c] });
+
+    const samples = await t.query(api.playlists.landingSamples, {});
+    expect(samples.map((s) => s.sample.name)).toEqual(["Red", "Gold"]);
+  });
 });

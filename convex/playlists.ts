@@ -293,6 +293,54 @@ export const getTracks = query({
   },
 });
 
+/** The curated playlists the landing page lets signed-out visitors sample. */
+// Sunday Brunch is left out: its cover is the same photo as Dinner Jazz.
+const LANDING_SAMPLES = ["Morning Boost", "Retail Energy", "Dinner Jazz", "Late Night Vibes"];
+
+/**
+ * Public, no sign-in: one sample track per landing playlist. The only deliberate
+ * exception to the audio gate (`canPlay`): it exposes 4 tracks, never a whole playlist.
+ */
+export const landingSamples = query({
+  args: {},
+  handler: async (ctx) => {
+    const curated = await ctx.db
+      .query("playlists")
+      .withIndex("by_curated", (q) => q.eq("curated", true))
+      .collect();
+
+    // Sequential, so a song that opens two playlists is only used for the first. Keyed by
+    // name + artist: the sync can store one Jamendo song as separate rows per playlist.
+    const used = new Set<string>();
+    const samples = [];
+    for (const name of LANDING_SAMPLES) {
+      const playlist = curated.find((p) => p.name === name);
+      if (!playlist) continue;
+      const entries = await ctx.db
+        .query("playlistTracks")
+        .withIndex("by_playlist", (q) => q.eq("playlistId", playlist._id))
+        .collect();
+      entries.sort((a, b) => a.position - b.position);
+      for (const entry of entries) {
+        const track = await ctx.db.get(entry.trackId);
+        const song = `${track?.name}|${track?.artist}`;
+        if (track?.audioUrl && !used.has(song)) {
+          used.add(song);
+          samples.push({
+            _id: playlist._id,
+            name: playlist.name,
+            category: playlist.category,
+            coverImage: playlist.coverImage,
+            sample: { name: track.name, artist: track.artist, audioUrl: track.audioUrl },
+          });
+          break;
+        }
+      }
+    }
+    return samples;
+  },
+});
+
 /* ── Curated catalogue (internal only) ───────────────────────────────────── */
 
 /**
