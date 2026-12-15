@@ -137,4 +137,20 @@ describe("tracks", () => {
     expect(track.name).toBe("Blue Bossa");
     expect(track).not.toHaveProperty("audioUrl");
   });
+  it("landingCovers is public, one track per cover, and never returns audio", async () => {
+    const t = convexTest(schema, import.meta.glob("./**/*.ts"));
+    await t.run(async (ctx) => {
+      await ctx.db.insert("tracks", { name: "A1", coverImage: "https://c/a.jpg", audioUrl: "https://a/1.mp3" });
+      await ctx.db.insert("tracks", { name: "A2", coverImage: "https://c/a.jpg", audioUrl: "https://a/2.mp3" });
+      // Same Jamendo album, different per-track URL: still one cover.
+      await ctx.db.insert("tracks", { name: "J1", coverImage: "https://j?type=album&id=7&width=300&trackid=1" });
+      await ctx.db.insert("tracks", { name: "J2", coverImage: "https://j?type=album&id=7&width=300&trackid=2" });
+      await ctx.db.insert("tracks", { name: "B1", coverImage: "https://c/b.jpg", audioUrl: "https://a/3.mp3" });
+      await ctx.db.insert("tracks", { name: "No cover" });
+    });
+    const covers = await t.query(api.tracks.landingCovers, {});
+    expect(covers).toHaveLength(3);
+    expect(covers.map((c) => c.coverImage).filter((u) => u.startsWith("https://c/")).sort()).toEqual(["https://c/a.jpg", "https://c/b.jpg"]);
+    for (const c of covers) expect(c).not.toHaveProperty("audioUrl");
+  });
 });

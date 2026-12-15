@@ -2,23 +2,22 @@ import React from "react";
 import { SamplePlaylists } from "./SamplePlaylists";
 
 // The page's one solid-accent block: teal with dark ink (#04201d on #4ECDC4 is 9:1).
+// Copy on the left, the four playable playlists on the right; stacked on phones.
+// grid-cols-1 (minmax(0,1fr)) stops the swipe row from stretching the column on phones.
 export const CatalogBand = () => (
-  <section className="ll-on-teal relative overflow-hidden bg-[#4ECDC4] text-[#04201d]">
-    <div aria-hidden className="absolute inset-y-0 left-1/2 hidden w-px bg-[#04201d]/20 md:block" />
-
-    <div className="ll-container relative grid max-w-[1320px] gap-8 py-20 md:grid-cols-2 md:gap-24 md:py-28" data-ll-reveal>
-      <div>
-        <p className="ll-eyebrow !text-[#04201d]/70">The catalogue</p>
-        <h2 className="ll-h2 mt-5">Sound great, all day</h2>
+  <section className="ll-on-teal overflow-hidden bg-[#4ECDC4] py-24 text-[#04201d] md:py-32">
+    <div className="ll-container grid max-w-[1200px] grid-cols-1 items-center gap-12 md:grid-cols-[5fr_6fr] md:gap-16">
+      <div data-ll-reveal>
+        <h2 className="ll-h2">Sound great, all day</h2>
+        <p className="mt-6 max-w-[44ch] text-lg leading-relaxed">
+          1,000+ licensed tracks, refreshed every week, with playlists built for every part of the day: from happy hour to late night.
+        </p>
+        <p className="mt-8 text-sm font-medium text-[#04201d]/70">Tap a playlist to hear a track from it.</p>
       </div>
-      <p className="text-lg leading-relaxed md:pt-12">
-        1,000+ licensed tracks, refreshed every week, with playlists built for every part of the day: from happy hour to late night.
-      </p>
-    </div>
-
-    <div className="relative border-t border-[#04201d]/20 pb-24 pt-16 md:pb-32">
-      <SamplePlaylists />
-      <p className="mt-14 text-center text-sm text-[#04201d]/70">Tap a playlist to hear a track from it.</p>
+      {/* Phones: cancel the container padding so the card row swipes edge to edge. */}
+      <div className="-mx-6 md:mx-0">
+        <SamplePlaylists />
+      </div>
     </div>
   </section>
 );

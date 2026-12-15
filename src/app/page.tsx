@@ -1,6 +1,6 @@
 import { Navigation } from "@/components/landing/Navigation";
 import { Hero } from "@/components/landing/Hero";
-import { Intro } from "@/components/landing/Intro";
+import { AlbumStrip } from "@/components/landing/AlbumStrip";
 import { ControlSection } from "@/components/landing/ControlSection";
 import { AtmosphereBand } from "@/components/landing/AtmosphereBand";
 import { LicensingSection } from "@/components/landing/LicensingSection";
@@ -20,12 +20,12 @@ export default function LandingPage() {
 
       <main>
         <Hero />
-        <Intro />
+        <AlbumStrip />
+        <StreamingWarning />
         <ControlSection />
         <AtmosphereBand />
         <LicensingSection />
         <CatalogBand />
-        <StreamingWarning />
         <BrandSection />
         <StatsSection />
         <PricingSection />

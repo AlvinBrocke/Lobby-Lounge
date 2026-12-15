@@ -16,6 +16,29 @@ export const list = internalQuery({
  * index so we never ship the whole 1,000+ track catalogue to the browser.
  * An empty term returns the first page of tracks so the dialog isn't blank.
  */
+/**
+ * Public, no sign-in: cover art for the landing page's catalogue strip. One track
+ * per cover (an album's tracks share one), and never `audioUrl`.
+ */
+export const landingCovers = query({
+  args: {},
+  handler: async (ctx) => {
+    const seen = new Set<string>();
+    const covers = [];
+    // shortcut: scans the newest 600 rows only; enough for 36 distinct albums in a 1,000+ catalogue.
+    for (const t of await ctx.db.query("tracks").order("desc").take(600)) {
+      if (!t.coverImage) continue;
+      // Jamendo adds a per-track `trackid` to album art URLs; without it, one album = one URL.
+      const album = t.coverImage.replace(/&trackid=\d+/, "");
+      if (seen.has(album)) continue;
+      seen.add(album);
+      covers.push({ _id: t._id, name: t.name, artist: t.artist, coverImage: t.coverImage });
+      if (covers.length === 36) break; // 3 marquee rows of 12
+    }
+    return covers;
+  },
+});
+
 export const search = query({
   args: { term: v.string(), limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
